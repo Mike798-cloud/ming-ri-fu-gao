@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>明日讣告 · 沅川晚报最后一版</title>
+<meta name="description" content="一家停刊十七年的地方晚报，还在排队发布明天的讣告。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231a1714'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23c9b98a' font-family='serif'%3E%E5%91%8A%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a href="#viewport" class="skip-link">跳到正文</a>
+<div id="grain" aria-hidden="true"></div>
+<div id="scanlines" aria-hidden="true"></div>
+
+
+<section id="start-screen" aria-label="启动页">
+  <div class="start-bg"></div>
+  <div class="start-shade"></div>
+  <div class="start-panel">
+    <div class="start-kicker">沅川晚报 · 最后一版 · 2009—2026</div>
+    <h1 class="start-title">明日讣告</h1>
+    <div class="start-en">TOMORROW'S OBITUARY</div>
+    <p class="start-sub">十七年前，值班编辑死在印刷间。<br>十七年后，原总编辑白天还在接受采访。<br>深夜，他的讣告已经排好了。</p>
+    <nav class="start-menu" aria-label="主菜单">
+      <button id="btn-start" class="start-btn primary">开始游戏</button>
+      <button id="btn-continue" class="start-btn" disabled>继续游戏</button>
+      <button id="btn-oldpaper" class="start-btn hidden">回看结局</button>
+      <button id="btn-settings" class="start-btn">设置</button>
+      <button id="btn-about" class="start-btn">关于 / 内容警告</button>
+      <button id="btn-start-support" class="start-btn v449-start-support" type="button">♡ 支持作者（自愿）</button>
+    </nav>
+    <div class="start-foot">可静音游玩 · 无时间限制 · 进度自动保存</div>
+    <div id="start-ending" class="start-ending hidden"></div>
+  </div>
+  <div class="start-version">v4.49</div>
+</section>
+
+
+<div id="game" class="hidden">
+  <div class="browser-caption"><span class="browser-caption-icon" aria-hidden="true">e</span><span id="browser-caption-title">沅川晚报</span><span class="browser-caption-suffix">－ 网页浏览器</span></div>
+  <nav id="browser-menubar" class="browser-menubar" aria-label="浏览器菜单">
+    <details class="browser-native-menu" id="browser-file-menu"><summary>文件(F)</summary><div class="browser-tools-pop" role="group" aria-label="文件(F)"><button type="button" class="browser-tool-command" data-browser-command="sites">打开站点列表</button><button type="button" class="browser-tool-command" data-browser-command="home">返回主页</button><button type="button" class="browser-tool-command" data-browser-command="close-tab">关闭当前标签页</button><button type="button" class="browser-tool-command" data-browser-command="title">返回标题</button></div></details>
+    <details class="browser-native-menu" id="browser-edit-menu"><summary>编辑(E)</summary><div class="browser-tools-pop" role="group" aria-label="编辑(E)"><button type="button" class="browser-tool-command" data-browser-command="address">选中地址栏</button><button type="button" class="browser-tool-command" data-browser-command="select">选中网页正文</button></div></details>
+    <details class="browser-native-menu" id="browser-view-menu"><summary>查看(V)</summary><div class="browser-tools-pop" role="group" aria-label="查看(V)"><button type="button" class="browser-tool-command" data-browser-command="back">后退</button><button type="button" class="browser-tool-command" data-browser-command="forward">前进</button><button type="button" class="browser-tool-command" data-browser-command="refresh">刷新</button><button type="button" class="browser-tool-command" data-browser-command="font">切换正文字号</button><button type="button" class="browser-tool-command" data-browser-command="compact">精简浏览器工具栏</button></div></details>
+    <button id="btn-bookmarks" class="browser-menu-button" aria-expanded="false" aria-controls="bookmarks-menu" type="button" aria-label="收藏夹" title="收藏夹"><span class="browser-menu-star" aria-hidden="true">★</span>收藏夹(A)</button>
+    <details id="browser-tools-menu" class="browser-tools-menu">
+      <summary>工具(T)</summary>
+      <div class="browser-tools-pop" role="group" aria-label="工具">
+        <button id="btn-records" class="browser-tool-command" type="button" aria-label="采访本" title="采访本"><span class="tool-command-icon" aria-hidden="true">▤</span><span>采访本</span><span id="record-count" class="tb-count">0</span></button>
+        <button id="btn-game-menu" class="browser-tool-command" type="button" title="工作站设置" aria-label="工作站设置"><span class="tool-command-icon" aria-hidden="true">⚙</span><span>工作站设置</span></button>
+        <button id="btn-game-support" class="browser-tool-command" type="button"><span aria-hidden="true">♡</span><span>支持作者（自愿）</span></button>
+        <button id="btn-mute" class="browser-tool-command" type="button" aria-label="静音" title="静音"><span class="tb-sound-glyph" aria-hidden="true">♪</span><span class="browser-tool-label">声音：开启</span></button>
+      </div>
+    </details>
+    <button id="btn-browser-help" class="browser-menu-button" type="button" title="关于本作品">帮助(H)</button>
+  </nav>
+  <header id="topbar" class="browser-toolbar" role="toolbar" aria-label="浏览器工具栏">
+    <div class="tb-group tb-navigation" aria-label="网页导航">
+      <button id="btn-back" class="tb-btn tb-nav-button" type="button" title="后退" aria-label="后退"><span class="tb-glyph" aria-hidden="true">‹</span></button>
+      <button id="btn-forward" class="tb-btn tb-nav-button" type="button" title="前进" aria-label="前进"><span class="tb-glyph" aria-hidden="true">›</span></button>
+      <button id="btn-refresh" class="tb-btn tb-refresh-button" type="button" title="刷新" aria-label="刷新"><span class="tb-glyph" aria-hidden="true">↻</span></button>
+      <button id="btn-home" class="tb-btn tb-home-button" type="button" title="主页" aria-label="主页"><span class="tb-glyph" aria-hidden="true">⌂</span></button>
+    </div>
+    <button id="mobile-back" type="button" class="tb-btn" title="后退" aria-label="后退">‹</button>
+    <form id="address-form" class="tb-address" autocomplete="off" role="search">
+      <span class="tb-address-mark" aria-hidden="true">e</span>
+      <span class="tb-scheme">http://</span>
+      <input id="address" type="text" spellcheck="false" aria-label="地址栏" placeholder="www.yuancheng-evening.com">
+      <button type="submit" class="tb-go" aria-label="打开地址">转到</button>
+    </form>
+    <button id="mobile-browser-menu" type="button" aria-expanded="false" aria-controls="browser-menubar">菜单 ▾</button>
+  </header>
+  <nav id="tabbar" class="tabbar" aria-label="浏览器标签页">
+    <div id="tab-list" class="tab-list" role="tablist"></div>
+    <button id="btn-sites" class="tab-add" aria-expanded="false" aria-controls="bookmarks-menu" type="button" title="打开站点列表，在新标签中访问其他网站" aria-label="打开站点列表"><span aria-hidden="true">＋</span></button>
+  </nav>
+
+  <div id="bookmarks-menu" class="dropdown hidden" role="region" aria-label="站点收藏夹"></div>
+  <div id="save-warning" role="status" hidden>本机存档不可用，刷新或关闭可能丢失进度。</div>
+  <main id="viewport" tabindex="-1"></main>
+
+  <footer id="statusbar" aria-hidden="true">
+    <span class="sb-done">完成</span>
+    <span class="sb-sep"></span>
+    <span id="status-url">www.yuancheng-evening.com</span>
+    <span class="sb-zone">本地网页存档</span>
+  </footer>
+
+  <aside id="drawer" class="drawer" aria-label="采访本" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-kicker">REPORTER'S NOTEBOOK</div>
+        <h2>采访本</h2>
+      </div>
+      <button id="drawer-close" class="drawer-close" aria-label="关闭">×</button>
+    </div>
+    <p class="drawer-hint">只收录你亲手查到的材料，按来源归档，不判断真假，也不替你决定下一步。</p>
+    <div id="record-list" class="record-list"></div>
+  </aside>
+
+  <div id="modal-root"></div>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <div id="loading" class="loading hidden">
+    <div class="loading-box">
+      <div class="loading-title">沅川晚报</div>
+      <div class="loading-text" id="loading-text">正在连接 www.yuancheng-evening.com …</div>
+      <div class="loading-bar"><i></i></div>
+      <div class="loading-small">正在恢复 2009 年 11 月 7 日备份</div>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
