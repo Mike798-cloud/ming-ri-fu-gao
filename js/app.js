@@ -484,6 +484,7 @@
 
    
   const PUBLIC_MAP = {
+    'huixiang-search.cn': {'/':'/search','/search':'/search'},
     'yuancheng-evening.com': {
       '/': '/portal', '/news/1107': '/portal/news', '/news/1106': '/portal/news/2',
       '/feature/three-foggy-nights': '/portal/news/3',
@@ -601,6 +602,7 @@
 
   function fakeUrl(route) {
     const map = {
+      '/search': 'www.huixiang-search.cn',
       '/portal': 'www.yuancheng-evening.com',
       '/portal/news': 'www.yuancheng-evening.com/news/1107',
       '/portal/news/2': 'www.yuancheng-evening.com/news/1106',
@@ -626,7 +628,6 @@
       '/portal/feature/17/2': 'www.yuancheng-evening.com/feature/17/page-2',
       '/portal/letters/teacher': 'www.yuancheng-evening.com/letters/2009-11-10',
       '/portal/letters/worker': 'www.yuancheng-evening.com/letters/anonymous',
-      '/search': 'www.yuancheng-evening.com/search',
       '/forum': 'bbs.yuancheng.cn',
       '/forum/board/demolition': 'bbs.yuancheng.cn/board/demolition',
       '/forum/board/rent': 'bbs.yuancheng.cn/board/rent',
@@ -742,7 +743,7 @@
     if (isNew) state.info.push(id);
     save();
     $$('.info[data-info="' + id + '"]').forEach(n => n.classList.add('known'));
-    toast(isNew ? '已记录信息：' + INFO_LABELS[id] : '已补充来源：' + INFO_LABELS[id]);
+    toast(isNew ? '已记下：' + INFO_LABELS[id] : '新增来源：' + INFO_LABELS[id]);
     sfx('reveal');
     refreshStatus();
     renderRecords();
@@ -864,7 +865,7 @@
     const ordered=Array.isArray(t.order)?t.order.map(id=>REVIEW_EVENTS.find(e=>e.id===id)).filter(Boolean):null;
     let dateCorrect=Number(t.correct)||0,dateComparisons=Number(t.comparisons)||0,dateExcluded=Number(t.excludedPairs)||0,dateComplete=t.complete===true;
     if(ordered){dateCorrect=0;dateComparisons=0;dateExcluded=0;for(let i=0;i<ordered.length;i++)for(let j=i+1;j<ordered.length;j++){if(ordered[i].dateBasis!==ordered[j].dateBasis){dateExcluded++;continue;}dateComparisons++;if(ordered[i].date<ordered[j].date)dateCorrect++;}dateComplete=ordered.length===REVIEW_EVENTS.length&&dateComparisons>0&&dateCorrect===dateComparisons;}
-    return `<div class="v47-report"><p><b>${factLine}</b>　时间线已整理 ${Number(t.placed)||0} 项</p><p>${dateComparisons?`同类日期的先后关系：${dateCorrect} / ${dateComparisons} 对正确。`:'尚无可比较的同类日期。'} ${dateExcluded>0?`另有 ${dateExcluded} 对不同性质的日期未参与准确率比较。`:''} ${dateComplete?'已整理事项的同类日期顺序正确。':''}</p>${promptRows.length?`<details><summary>查看签版时已出现事项的核验反馈（含案件细节）</summary>${promptRows.map(x=>`<div class="v47-report-item"><b>${x.prompt.title} · ${status[x.status]||status.pending}</b><p>${x.prompt.explain}</p></div>`).join('')}</details>`:''}${Array.isArray(t.order)&&t.order.length?`<details><summary>复看你提交的事件及记录日期</summary><ol class="v47-report-order">${t.order.map(id=>REVIEW_EVENTS.find(e=>e.id===id)).filter(Boolean).map(e=>`<li><span>${e.dateKind||'日期'}</span> · <time datetime="${e.date}">${e.date}</time> · ${e.title}</li>`).join('')}</ol></details>`:''}${Array.isArray(report.personalEvents)&&report.personalEvents.length?`<details><summary>签版时的个人时间线（不计分）</summary><ol>${report.personalEvents.map(e=>`<li>${escapeHtml(e.date)} · ${escapeHtml(e.title)}${e.note?`：${escapeHtml(e.note)}`:''}</li>`).join('')}</ol></details>`:''}<p class="v47-report-foot">这是签版时的私人复核结果，不是道德分数，不会更改已发布的版本或公开任何采访本内容。</p></div>`;
+    return `<div class="v47-report"><p><b>${factLine}</b>　时间线已整理 ${Number(t.placed)||0} 项</p><p>${dateComparisons?`同类日期的先后关系：${dateCorrect} / ${dateComparisons} 对正确。`:'尚无可比较的同类日期。'} ${dateExcluded>0?`另有 ${dateExcluded} 对不同性质的日期未参与准确率比较。`:''} ${dateComplete?'已整理事项的同类日期顺序正确。':''}</p>${promptRows.length?`<details><summary>查看签版时已出现事项的核验反馈（含案件细节）</summary>${promptRows.map(x=>`<div class="v47-report-item"><b>${x.prompt.title} · ${status[x.status]||status.pending}</b><p>${x.prompt.explain}</p></div>`).join('')}</details>`:''}${Array.isArray(t.order)&&t.order.length?`<details><summary>复看你提交的事件及记录日期</summary><ol class="v47-report-order">${t.order.map(id=>REVIEW_EVENTS.find(e=>e.id===id)).filter(Boolean).map(e=>`<li><span>${e.dateKind||'日期'}</span> · <time datetime="${e.date}">${e.date}</time> · ${e.title}</li>`).join('')}</ol></details>`:''}${Array.isArray(report.personalEvents)&&report.personalEvents.length?`<details><summary>签版时的个人时间线（不计分）</summary><ol>${report.personalEvents.map(e=>`<li>${escapeHtml(e.date)} · ${escapeHtml(e.title)}${e.note?`：${escapeHtml(e.note)}`:''}</li>`).join('')}</ol></details>`:''}<p class="v47-report-foot">这是签版时的调查回顾结果，不是道德分数，不会更改已发布的版本或公开任何调查笔记内容。</p></div>`;
   }
   function reviewOptions(selected='',except=''){
     return '<option value="">— 选择已查阅的来源 —</option>'+REVIEW_MATERIALS.filter(m=>materialRead(m[0])&&m[0]!==except).map(m=>`<option value="${m[0]}" ${selected===m[0]?'selected':''}>${m[2]}</option>`).join('');
@@ -916,28 +917,28 @@
     if(state.ending){
       const reportIds=new Set((state.release?.review?.outcomes||[]).map(x=>x&&x.id).filter(Boolean));
       const savedPrompts=REVIEW_PROMPTS.filter(p=>reportIds.has(p.id)&&state.audit[p.id]?.note);
-      openModal(`<button class="modal-close" aria-label="关闭">×</button><h2>签版时的调查复核</h2>${reportHtml(state.release?.review)}<details class="v47-private-notes"><summary>查看自己保存的私人笔记</summary>${savedPrompts.map(p=>`<h3>${p.title}</h3><p>${escapeHtml(state.audit[p.id].note)}</p>`).join('')||'<p>没有保存已提交事项的判断笔记。</p>'}${state.compareNote?`<h3>材料对照笔记</h3><p>${escapeHtml(state.compareNote)}</p>`:''}<h3>个人关系记录</h3>${relationRows(true)}</details>`);return;
+      openModal(`<button class="modal-close" aria-label="关闭">×</button><h2>签版时的调查记录</h2>${reportHtml(state.release?.review)}<details class="v47-private-notes"><summary>查看自己保存的私人笔记</summary>${savedPrompts.map(p=>`<h3>${p.title}</h3><p>${escapeHtml(state.audit[p.id].note)}</p>`).join('')||'<p>没有保存已提交事项的判断笔记。</p>'}${state.compareNote?`<h3>资料对照笔记</h3><p>${escapeHtml(state.compareNote)}</p>`:''}<h3>个人关系记录</h3>${relationRows(true)}</details>`);return;
     }
     if(typeof tab==='string'&&['claims','timeline','compare','relations'].includes(tab))reviewTab=tab;
-    const wrap=openModal(`<button class="modal-close" aria-label="关闭">×</button><div class="modal-kicker">恢复工作站 / 私人采访本</div><h2>调查工作台</h2><p>本地采访本　·　仅自己可见。</p><nav class="v47-tabs" aria-label="工作台栏目">${[['compare','材料对照'],['timeline','事件时间线'],['relations','关系记录'],['claims','待核事项']].map(([id,label])=>`<button type="button" class="mbtn" data-review-tab="${id}" aria-pressed="${reviewTab===id}">${label}</button>`).join('')}</nav><div class="v47-desk-body"></div>`);
+    const wrap=openModal(`<button class="modal-close" aria-label="关闭">×</button><div class="modal-kicker">本地调查记录</div><h2>调查工作台</h2><p>笔记只保存在本机，不会写入报纸。</p><nav class="v47-tabs" aria-label="工作台栏目">${[['compare','资料对照'],['timeline','事件时间线'],['relations','关系记录'],['claims','待核问题']].map(([id,label])=>`<button type="button" class="mbtn" data-review-tab="${id}" aria-pressed="${reviewTab===id}">${label}</button>`).join('')}</nav><div class="v47-desk-body"></div>`);
     const body=$('.v47-desk-body',wrap);
     function render(){
       if(reviewTab==='claims'){
         const available=availableReviewPrompts();
         if(!available.length){
-          body.innerHTML=`<section class="v410-discovery-empty"><h3>暂时还没有形成待核事项</h3><p>目前还没有足够的材料可以交叉核对。</p><p>可以先在材料对照页或采访本记下自己的疑问。</p></section>`;
+          body.innerHTML=`<section class="v410-discovery-empty"><h3>暂无可核对的问题</h3><p>多读几份有关的资料后，这里会出现可核对的问题。</p><p>也可以先记下疑问，稍后再回来。</p></section>`;
           return;
         }
         const selected=available.find(x=>x.id===reviewItemId)||available[0];
         reviewItemId=selected.id;
         const p=selected,r=state.audit[p.id]||{},chosen=r.refs||[],itemIndex=available.findIndex(x=>x.id===p.id);
-        body.innerHTML=`<p class="audit-progress" id="audit-total">已记录 ${reviewSubmitted()} 项判断 · 已读来源 ${REVIEW_MATERIALS.filter(m=>materialRead(m[0])).length} 份</p><label class="v47-label">已形成的待核事项<select id="review-question">${available.map((x,i)=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${i+1}. ${x.title}${state.audit[x.id]?.verdict?'（已记录）':''}</option>`).join('')}</select></label><section class="audit-card" data-audit-card="${p.id}"><h3>${p.title}</h3><p class="audit-statement">${p.claim}</p><label>根据现有材料判断<select data-audit-verdict>${REVIEW_VERDICTS.map(([v,t])=>`<option value="${v}" ${r.verdict===v?'selected':''}>${t}</option>`).join('')}</select></label><div class="v47-source-fields">${[0,1,2].map(i=>`<label>引据 ${i+1}${i>0?'（按需）':''}<select data-audit-source="${i}">${reviewOptions(chosen[i])}</select></label>`).join('')}</div><div class="v47-excerpts">${[0,1,2].map(i=>`<article data-review-excerpt="${i}">${reviewExcerpt(chosen[i])}</article>`).join('')}</div><label>自己的推理 / 人物关系 / 尚待查证的问题<textarea rows="3" maxlength="500" data-audit-note placeholder="写下这些材料如何相互印证或存在冲突……">${escapeHtml(r.note||'')}</textarea></label><p class="audit-result" role="status">${r.verdict?'已保存判断。正确性将在签版后反馈。':'尚未判断。资料不足可以留空。'}</p><div class="audit-actions"><button class="mbtn" id="review-prev" ${itemIndex===0?'disabled':''}>上一项</button><button class="mbtn primary" data-audit-save>保存这项判断</button><button class="mbtn" id="review-next" ${itemIndex===available.length-1?'disabled':''}>下一项</button></div></section>`;
+        body.innerHTML=`<p class="audit-progress" id="audit-total">已保存 ${reviewSubmitted()} 项判断 · 已读资料 ${REVIEW_MATERIALS.filter(m=>materialRead(m[0])).length} 份</p><label class="v47-label">有待核实的问题<select id="review-question">${available.map((x,i)=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${i+1}. ${x.title}${state.audit[x.id]?.verdict?'（已记录）':''}</option>`).join('')}</select></label><section class="audit-card" data-audit-card="${p.id}"><h3>${p.title}</h3><p class="audit-statement">${p.claim}</p><label>根据现有材料判断<select data-audit-verdict>${REVIEW_VERDICTS.map(([v,t])=>`<option value="${v}" ${r.verdict===v?'selected':''}>${t}</option>`).join('')}</select></label><div class="v47-source-fields">${[0,1,2].map(i=>`<label>资料 ${i+1}${i>0?'（按需）':''}<select data-audit-source="${i}">${reviewOptions(chosen[i])}</select></label>`).join('')}</div><div class="v47-excerpts">${[0,1,2].map(i=>`<article data-review-excerpt="${i}">${reviewExcerpt(chosen[i])}</article>`).join('')}</div><label>自己的推理 / 人物关系 / 尚待查证的问题<textarea rows="3" maxlength="500" data-audit-note placeholder="写下这些材料如何相互印证或存在冲突……">${escapeHtml(r.note||'')}</textarea></label><p class="audit-result" role="status">${r.verdict?'已保存判断。正确性将在签版后反馈。':'尚未判断。资料不足可以留空。'}</p><div class="audit-actions"><button class="mbtn" id="review-prev" ${itemIndex===0?'disabled':''}>上一项</button><button class="mbtn primary" data-audit-save>保存这项判断</button><button class="mbtn" id="review-next" ${itemIndex===available.length-1?'disabled':''}>下一项</button></div></section>`;
         const card=$('.audit-card',body);
         const selects=$$('[data-audit-source]',card);
         function commit(show=false){
           const values=selects.map(s=>s.value);const seen=new Set();const refs=values.map(id=>{if(!id||seen.has(id)||!materialRead(id))return '';seen.add(id);return id;});
           state.audit[p.id]={verdict:$('[data-audit-verdict]',card).value,refs,note:$('[data-audit-note]',card).value.slice(0,500)};
-          save();refreshReviewCounts();$('#audit-total',body).textContent='已记录 '+reviewSubmitted()+' 项判断 · 已读来源 '+REVIEW_MATERIALS.filter(m=>materialRead(m[0])).length+' 份';
+          save();refreshReviewCounts();$('#audit-total',body).textContent='已保存 '+reviewSubmitted()+' 项判断 · 已读资料 '+REVIEW_MATERIALS.filter(m=>materialRead(m[0])).length+' 份';
           const feedback=$('.audit-result',card);feedback.textContent=show?'已保存。'+(values.filter(Boolean).length!==refs.filter(Boolean).length?'重复来源只计一次。':'')+'':'草稿已保存。';
           return refs;
         }
@@ -949,7 +950,7 @@
       }else if(reviewTab==='timeline'){
         const candidates=REVIEW_EVENTS.filter(e=>eventRead(e)&&!state.timeline.includes(e.id)).sort((a,b)=>a.title.localeCompare(b.title,'zh-CN'));
         const stats=timelineStats();
-        body.innerHTML=`<p class="v411-time-note">把查阅过的事件与材料记录放进时间线。请留意日期性质：<b>事件发生日期</b>与<b>文件填写、网站发布或后台更正日期</b>并不相同；集团宣称而未经独立证实的事件日期另列为待核，不与已确认事件或文书日期混算。只有同类日期会参与先后准确率比较，跨类型组合只并列展示，不计分。</p><label class="v47-label">加入已查阅事项<select id="review-event"><option value="">— 选择已查阅的事项 —</option>${candidates.map(e=>`<option value="${e.id}">${e.title}（${e.dateKind} · ${e.date}）</option>`).join('')}</select></label><button type="button" class="mbtn" id="review-add-event" ${candidates.length?'':'disabled'}>加入时间线</button><ol class="v47-timeline">${state.timeline.map((id,i)=>{const e=REVIEW_EVENTS.find(x=>x.id===id);if(!e||!eventRead(e))return '';return `<li><div><b>${e.title}</b><small class="v411-event-meta">${e.dateKind} · <time datetime="${e.date}">${e.date}</time></small><small>${e.sources.filter(materialRead).map(x=>materialById(x)[2]).join(' / ')}</small></div><div class="v47-move"><button class="mbtn" data-timeline-move="${i}:-1" aria-label="${e.title}前移" ${i===0?'disabled':''}>↑</button><button class="mbtn" data-timeline-move="${i}:1" aria-label="${e.title}后移" ${i===state.timeline.length-1?'disabled':''}>↓</button><button class="mbtn" data-timeline-remove="${i}" aria-label="移除${e.title}">×</button></div></li>`;}).join('')}</ol><p class="audit-progress">已整理 ${stats.placed} 项 · 同类日期比较 ${stats.comparisons} 对 · 跨类型未计分 ${stats.excludedPairs} 对</p><p>想确认日期依据？可在材料对照栏查看原始记录，不会自动替你排序。</p>`;
+        body.innerHTML=`<p class="v411-time-note">把读过的事件按时间排列。注意区分<b>事件发生日</b>、<b>文件记录日</b>和<b>尚待核实的日期</b>，只有同类日期会核对先后顺序。</p><label class="v47-label">加入已查阅事项<select id="review-event"><option value="">— 选择已查阅的事项 —</option>${candidates.map(e=>`<option value="${e.id}">${e.title}（${e.dateKind} · ${e.date}）</option>`).join('')}</select></label><button type="button" class="mbtn" id="review-add-event" ${candidates.length?'':'disabled'}>加入时间线</button><ol class="v47-timeline">${state.timeline.map((id,i)=>{const e=REVIEW_EVENTS.find(x=>x.id===id);if(!e||!eventRead(e))return '';return `<li><div><b>${e.title}</b><small class="v411-event-meta">${e.dateKind} · <time datetime="${e.date}">${e.date}</time></small><small>${e.sources.filter(materialRead).map(x=>materialById(x)[2]).join(' / ')}</small></div><div class="v47-move"><button class="mbtn" data-timeline-move="${i}:-1" aria-label="${e.title}前移" ${i===0?'disabled':''}>↑</button><button class="mbtn" data-timeline-move="${i}:1" aria-label="${e.title}后移" ${i===state.timeline.length-1?'disabled':''}>↓</button><button class="mbtn" data-timeline-remove="${i}" aria-label="移除${e.title}">×</button></div></li>`;}).join('')}</ol><p class="audit-progress">已整理 ${stats.placed} 项 · 同类日期比较 ${stats.comparisons} 对 · 跨类型未计分 ${stats.excludedPairs} 对</p><p>想确认日期依据？可在资料对照栏查看原始记录，不会自动替你排序。</p>`;
         const entry=state.customEvents[ownEdit]||{};
         body.insertAdjacentHTML('beforeend',`<section class="v421-own-events"><h3>自己的时间线</h3><p>添加自己的事件记录，可附已读网页。</p><form id="own-event-form"><label class="v47-label">事件或记录名称<input id="own-title" required maxlength="100" value="${escapeHtml(entry.title||'')}"></label><div class="v421-date-row"><label class="v47-label">日期<input id="own-date" type="date" required value="${escapeHtml(entry.date||'')}"></label><label class="v47-label">日期性质<select id="own-basis">${[['event','事件发生'],['record','文书或发布'],['claim','待核日期']].map(([k,t])=>`<option value="${k}" ${entry.basis===k?'selected':''}>${t}</option>`).join('')}</select></label></div><label class="v47-label">依据<select id="own-route" required>${freeOptions(entry.route)}</select></label><label class="v47-label">备注<textarea id="own-note" maxlength="300" rows="2">${escapeHtml(entry.note||'')}</textarea></label><button type="submit" class="mbtn primary">${ownEdit<0?'添加个人事件':'保存修改'}</button>${ownEdit>=0?'<button type="button" class="mbtn" id="own-cancel">取消编辑</button>':''}</form><ol class="v47-timeline">${ownEventRows()}</ol></section>`);
         $('#own-event-form',body).onsubmit=e=>{e.preventDefault();const title=$('#own-title',body).value.trim(),date=$('#own-date',body).value,route=$('#own-route',body).value,basis=$('#own-basis',body).value,note=$('#own-note',body).value.trim();if(!title||!validOwnDate(date)||!isReadPage(route)){toast('请填写事件、有效日期和已读来源。');return;}const item={id:entry.id||'own-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),title,date,route,basis,note};if(ownEdit>=0)state.customEvents[ownEdit]=item;else if(state.customEvents.length<60)state.customEvents.push(item);else{toast('个人事件已达60条，请先整理。');return;}ownEdit=-1;save();render();};
@@ -986,7 +987,7 @@
     if (!list) return;
     let html = '';
     if (!state.info.length) {
-      html += '<div class="record-empty">采访本还是空的。<br>在网页里读到值得记下的材料，点一下原文就能归档。</div>';
+      html += '<div class="record-empty">还没有记录。<br>点击网页中标出的线索即可收藏，也可以选中文字自行摘录。</div>';
     } else {
       const row = (id) => {
         const index = state.info.indexOf(id);
@@ -1008,11 +1009,11 @@
       if (rest.length) html += '<div class="record-group"><div class="record-group-head">未归类</div>' + rest.map(row).join('') + '</div>';
     }
     html += '<div class="record-group"><div class="record-group-head">自主摘录 · '+state.notes.length+'</div><p class="note-help">可摘录网页文字，也可手工记事。</p><button type="button" class="mbtn" id="note-new">添加摘录 / 调查笔记</button>'+state.notes.map((n,i)=>'<div class="note-entry"><b>'+escapeHtml(n.kind)+'</b><p>'+escapeHtml(n.text)+'</p><small>'+escapeHtml(n.comment)+'</small><div><button class="btn-old" data-note-edit="'+i+'">编辑</button><button class="btn-old" data-note-source="'+i+'">查看来源</button></div></div>').join('')+'</div>';
-    html += '<div class="record-group audit-entry"><div class="record-group-head">材料对照与待核事项 · '+(state.ending?'已冻结':availableReviewPrompts().length?'已形成 '+availableReviewPrompts().length+' 项':'随调查逐步形成')+'</div><p class="note-help">已读材料、摘录和待核事项。</p><button type="button" class="mbtn" id="record-audit">打开调查工作台</button></div>';
+    html += '<div class="record-group audit-entry"><div class="record-group-head">资料对照与疑问 · '+(state.ending?'已归档':availableReviewPrompts().length?'共 '+availableReviewPrompts().length+' 项':'暂无')+'</div><p class="note-help">对照原文、整理时间线，也可以记录人物关系。</p><button type="button" class="mbtn" id="record-audit">打开调查工作台</button></div>';
     const recovered=Object.keys(RECOVERY_ALL).filter(recoverySeen);
-    if(recovered.length)html+='<div class="record-group"><div class="record-group-head">恢复端干预记录 · '+recovered.length+'</div><p class="note-help">来源未核实。</p><button type="button" class="mbtn" id="recovery-worksheet-entry">自主对照缓存</button>'+recovered.map(id=>`<button type="button" class="record-item" data-recovery-record="${id}"><span class="record-order">!</span><span class="record-copy"><b>${RECOVERY_ALL[id].title}</b><small>${RECOVERY_ALL[id].source}</small></span></button>`).join('')+'</div>';
+    if(recovered.length)html+='<div class="record-group"><div class="record-group-head">恢复端异常记录 · '+recovered.length+'</div><p class="note-help">来源未核实。</p><button type="button" class="mbtn" id="recovery-worksheet-entry">对照异常记录</button>'+recovered.map(id=>`<button type="button" class="record-item" data-recovery-record="${id}"><span class="record-order">!</span><span class="record-copy"><b>${RECOVERY_ALL[id].title}</b><small>${RECOVERY_ALL[id].source}</small></span></button>`).join('')+'</div>';
     if(relayRead())html+='<div class="record-group"><div class="record-group-head">本地残留文件</div><button type="button" class="record-item" id="recovery-relay-entry"><span class="record-order">LOG</span><span class="record-copy"><b>relay-08.log</b><small>转接表 / 未验证</small></span></button></div>';
-    html += '<div class="record-guide"><button type="button" class="mbtn" id="record-guide">需要一点方向？</button></div>';
+    html += '<div class="record-guide"><button type="button" class="mbtn" id="record-guide">卡住了？查看提示</button></div>';
     list.innerHTML = html;
     $$('.record-item[data-record-route]', list).forEach(el => el.addEventListener('click', () => {
       closeDrawer();
@@ -1040,7 +1041,7 @@
     if (!has('date_real')) return [
       '事故日期不要用集团项目页上的时间代替。公交公司的历史公告更接近原始记录。',
       '去南桥公交的 17 路线主页，翻到 2005 年的停运公告。',
-      '公告写的是 2005-03-11 末班车停运。把这个日期带进档案馆检索。'
+      '公告写的是 2005-03-11 末班车停运。到档案馆首页的“恢复的非公开资料索引”，输入这个日期。'
     ];
     if (!has('victim_name') || !has('page3')) return [
       '档案里的姓名被涂黑了，报告还缺一页。你需要在不同卷宗之间交叉核对。',
@@ -1048,7 +1049,7 @@
       '在 2005-03-11 事故报告里核对涂黑姓名；第 3 页在档案汇编或物证清单里补记。'
     ];
     if (!has('pattern')) return [
-      '终稿不能只写 2005 年。南桥站附近还有没被并进同一份结论的失踪。',
+      '南桥站附近不只发生过工地事故。看看还有哪些人失踪。',
       'B-09 卷宗按日期列了失踪夜；分类广告里的失物登记也能按时间排。',
       '打开档案馆 B-09，记下三个失踪夜；也可从分类广告的失物登记进入卷宗交叉核对。'
     ];
@@ -1136,7 +1137,7 @@
   // Voluntary support, deliberately independent of investigation saves and endings.
   const SUPPORT_KEYS={prompt:'mingri_support_prompted_v1',paid:'mingri_support_ack_v1'};
   const supportMemory=new Set();
-  let supportActiveSeconds=0, supportLastTick=Date.now(), supportLastAction=0;
+  let supportActiveSeconds=0, supportLastTick=Date.now(), supportLastAction=0, supportWindowUntil=0;
   function supportRead(key){
     if(supportMemory.has(key))return true;
     for(const kind of ['localStorage','sessionStorage']){try{if(window[kind].getItem(key))return true;}catch(e){}}
@@ -1170,9 +1171,10 @@
     if(supportRead(SUPPORT_KEYS.prompt)||supportRead(SUPPORT_KEYS.paid)||state.ending||document.hidden||$('#game').classList.contains('hidden')||!$('#loading').classList.contains('hidden')||!currentRendered)return;
     if(horrorRun||horrorPending||$('.overlay')||$('.print-overlay')||$('#drawer').classList.contains('open')||$('#bookmarks-menu')&&!$('#bookmarks-menu').classList.contains('hidden'))return;
     supportActiveSeconds+=dt;
-    if((supportActiveSeconds<30||(state.seenRoutes.length<3&&state.info.length<2))&&supportActiveSeconds<75)return;
+    if(!supportWindowUntil||now>supportWindowUntil)return;
+    if(supportLastAction>supportWindowUntil-4500||$('#browser-menubar details[open]')||$('#mobile-browser-menu')?.getAttribute('aria-expanded')==='true'||window.getSelection()?.toString().trim()){supportWindowUntil=0;return;}
     if(!/^\/(portal|forum|blog|bus|company|archive)(?:\/|$)/.test(state.route)||$('[data-horror-event]:not([data-horror-event="E01"])', $('#viewport'))||now-lastMajorEnd<12000||now-supportLastAction<1600||document.activeElement?.matches('input,textarea,select,[contenteditable=true]'))return;
-    showSupport();
+    supportWindowUntil=0;showSupport();
   }
   function authorCard(){return `<aside class="v449-author"><div class="v449-author-head"><span>作者的下一期</span><span class="v449-red-stamp">小红书</span></div><div class="v449-author-grid"><figure><a class="v449-qr-open" href="assets/author-search-qr.png" target="_blank" rel="noopener noreferrer" aria-label="查看原始小红书个人主页二维码"><img src="assets/author-search-qr.png" alt="abc studio 小红书个人主页二维码，账号 9415441338"></a><figcaption>扫码关注 · 点击查看大图</figcaption></figure><div><strong>abc studio</strong><p>如果想看看下一部游戏，或者想聊聊这次的调查，欢迎来小红书找我。</p><p>小红书号：<b>9415441338</b></p><a href="https://www.xiaohongshu.com/search_result?keyword=9415441338&amp;type=51" target="_blank" rel="noopener noreferrer">打开小红书搜索 ↗</a><small>也可以直接在 App 里搜索上面的小红书号。</small></div></div></aside>`;}
 
@@ -1208,7 +1210,7 @@
       <p>2026年，你买下了沅川晚报废弃的网站域名，恢复了一份旧备份。</p>
       <p>原总编辑当天还在接受采访，恢复端却出现了拟于明日刊发的讣告。通过公开网页、归档资料与后台清样核对被改动的记录，最后由你决定如何处理待签清样。</p><p>本作含虚构惊悚图像和威胁文字；所有异常均发生于游戏内部。可在设置关闭惊悚图像。</p>
       <h3>操作</h3>
-      <p>像平时上网一样浏览链接，留意署名、日期和编号。有些资料需要通过站内搜索或后台登录才能找到。</p>
+      <p>像平时上网一样浏览链接，留意署名、日期和编号。有些资料需要通过站内搜索或后台登录才能找到。点击标出的线索可以保存到调查笔记；如果不知道接下来查什么，可以在「工具 → 调查笔记」里查看提示（手机端先打开菜单）。</p>
       <h3>制作</h3>
       <p>游戏不需要注册，调查记录仅保存在本机浏览器。故事中的机构、人物、地点与事件均为虚构，图片为生成式插图，并非真实新闻照片。</p>
       <div class="modal-actions"><button class="mbtn" id="about-close">关闭</button></div>
@@ -1218,7 +1220,7 @@
   }
 
   function confirmReset(onConfirm) {
-    const wrap=openModal(`<button class="modal-close" aria-label="关闭">×</button><div class="modal-kicker">LOCAL ARCHIVE · 重新建立工作副本</div><h2>清除本次调查？</h2><p>当前采访本、访问记录、签版结果都会被清除，之后无法恢复。字号和音量设置将保留。</p><div class="modal-actions"><button class="mbtn" id="reset-cancel">保留记录</button><button class="mbtn primary" id="reset-confirm">清除并重新开始</button></div>`);
+    const wrap=openModal(`<button class="modal-close" aria-label="关闭">×</button><div class="modal-kicker">LOCAL ARCHIVE · 重新建立工作副本</div><h2>清除本次调查？</h2><p>当前调查笔记、访问记录、签版结果都会被清除，之后无法恢复。字号和音量设置将保留。</p><div class="modal-actions"><button class="mbtn" id="reset-cancel">保留记录</button><button class="mbtn primary" id="reset-confirm">清除并重新开始</button></div>`);
     $('#reset-cancel',wrap).onclick=closeModal;
     $('#reset-confirm',wrap).onclick=()=>{closeModal();resetProgress();save();if(onConfirm)onConfirm();else{ $('.ending-screen')?.remove();$('#game').classList.add('hidden');$('#start-screen').classList.remove('hidden');refreshStart(); }};
   }
@@ -1491,7 +1493,7 @@
     const tpl = document.createElement('div');
     tpl.innerHTML = page.render(state);
     // This is a 2026 recovery-side preview, not a dated masthead from the 2009 public site.
-    if(route==='/portal/obituaries/preview' && page===PAGES[route]){ensureH1(tpl,page.title);return tpl;}
+    if((route==='/portal/obituaries/preview'||route==='/search') && page===PAGES[route]){ensureH1(tpl,page.title);return tpl;}
     appendSiteFoot(tpl, route, page.site);
     appendSiteNav(tpl, page.site);
     markActiveNav(tpl, route);
@@ -1646,14 +1648,14 @@
 
   // V4.25: in-game recovery-client interruption, never a browser/system popup.
   const RECOVERY_ALERTS = Object.freeze({
-    E02:{source:'A-17 / 原卷宗调阅',title:'调阅中断',loading:'正在读取原卷宗附件',failure:'远程会话已被另一端接管',final:'第三页不许归档',detail:'林秋也拿过这一页\n她的名字已经排好了',messages:['文件读取失败','会话已中断','A-17 访问异常','第三页还在','那页是谁给你的','别把它送到报社','她也查过这页','第八版留着她的名字']},
-    E06:{source:'第 8 版 / 待签队列',title:'签发冲突',loading:'正在校验待签清样',failure:'检测到另一份未签发的稿件',final:'值班编辑已经换人',detail:'上一次林秋没有签完\n现在轮到你了',messages:['签发队列冲突','校样锁定失败','待签稿件尚未关闭','上一会话没有退出','第八版还没签完','值班编辑已更换','等你落款','名字还空着']}
+    E02:{source:'A-17 / 原卷宗调阅',title:'调阅中断',loading:'正在读取原卷宗附件',failure:'检测到重复登录',final:'第三页已退回',detail:'林秋也调阅过第三页\n她的清样还在',messages:['文件读取失败','会话已中断','A-17 访问异常','第三页还在','那页是谁给你的','别把它送到报社','她也查过这页','第八版留着她的名字']},
+    E06:{source:'第 8 版 / 待签队列',title:'签发冲突',loading:'正在校验待签清样',failure:'检测到另一份未签发的稿件',final:'值班编辑已更换',detail:'上次签发未完成\n本次值班编辑已登录',messages:['签发队列冲突','校样锁定失败','待签稿件尚未关闭','上一会话没有退出','第八版还没签完','值班编辑已更换','签发人待填写','名字还空着']}
   });
   const RECOVERY_STATIC = Object.freeze({
     E01:{title:'明日的讣告',source:'待签队列 / 2026 恢复端',before:'2009 年原讣告栏记载林秋死亡；郑维条目不属于原站备份。',after:'2026 年 11 月 7 日公开报道记载郑维出席活动；恢复端 08 号模板出现他的待签讣告，拟刊次日，死亡日期与签发人为空。'},
     E03:{title:'不要回复',source:'博客 / 草稿收件箱',before:'2009 年博客正文与原评论仍然保留。',after:'未发送的回复内容为「林秋那张清样还在吗」「她走的那天没人收走」。草稿详情残留一张陌生头像；邮件没有实际发送。'},
     E04:{title:'末班车',source:'调度日志 / 附件缓存',before:'2005-03-11 雾天停运。2006-03-11、2007-08-02、2008-12-19 三个雾夜，末班正常，原日志均记南桥站无人下车；附记依次为伞、鞋、公交卡。次日失物登记可在公交网站核对。',after:'缓存消息为「末班车已经回场　站台还有三个人」。残留引用日期为 2006-03-11 / 2007-08-02 / 2008-12-19，恰与三条原日志对应；并非附件拍摄日期，也不能据此认定三人的身份或下落。附件车号缺失，转接文件名残留 relay-。'},
-    E05:{title:'删除失败',source:'NQ-1107 / 恢复索引',before:'论坛恢复页保留原帖文字及删除信息。',after:'正文恢复完成；附件索引未恢复。残留的清样预览反复出现空白姓名栏，签发信息仍缺失；索引指向同一个 08 号模板；另有一张无日期的印刷机照片，纸面反复出现模糊人像和暗红错印。缓存消息为「第八版不要再印了」，无署名。'}
+    E05:{title:'删除失败',source:'NQ-1107 / 恢复索引',before:'论坛恢复页保留原帖文字及删除信息。',after:'正文恢复完成；附件索引未恢复。残留的清样预览反复出现空白姓名栏，签发信息仍缺失；索引指向同一个 08 号模板；另有一张无日期的印刷机照片，纸面反复出现模糊人像和暗红错印。缓存消息为「第八版停印」，无署名。'}
   });
   const RECOVERY_ALL={...RECOVERY_STATIC,...RECOVERY_ALERTS};
   const RECOVERY_FRAGMENT=Object.freeze({E01:'queue / unsigned',E02:'archive / A-17',E03:'draft / contact',E04:'dispatch / attachment',E05:'restore / spool',E06:'sign / lock'});
@@ -1672,7 +1674,7 @@
 签发权限: 不在本表内
 来源进程: 未保存
 读取请求: 已返回
-附加消息: 未署名</pre><p>文件生成于恢复工作站。转接目标为第 8 版待签队列，写入者一栏缺失。</p></div><p>已存入采访本。</p><div class="modal-actions"><button type="button" class="mbtn" id="relay-close">关闭</button></div>`);$('#relay-close',wrap).onclick=closeModal;}
+附加消息: 未署名</pre><p>文件生成于恢复工作站。转接目标为第 8 版待签队列，写入者一栏缺失。</p></div><p>已存入调查笔记。</p><div class="modal-actions"><button type="button" class="mbtn" id="relay-close">关闭</button></div>`);$('#relay-close',wrap).onclick=closeModal;}
   function recoveryFragment(id){const idx=RECOVERY_INDEX[id];return `<div class="v435-fragment"><span>缓存路径</span><code>preview/08/${RECOVERY_FRAGMENT[id]}</code></div>${idx?`<div class="v438-index-fragment"><span>FILE <code>${idx.file}</code></span><span>REF <code>${idx.ref}</code></span>${id==='E04'?'<span class="v441-fragment">转接文件头 <code>relay-</code> …</span>':id==='E05'?'<span class="v441-fragment">… <code>08.log</code> 文件尾</span>':''}</div>`:''}`;}
   function nightDeskSeen(){return state.flags.recoveryNightDesk===true;}
   function nightDeskMedia(fold=false){if(!nightDeskSeen()||!recoverySeen('E05'))return '';const body=`<figure class="v437-media v438-night-media"><div class="v424-horror-image"><img src="assets/horror/night-desk.webp" alt="夜间办公室内有旧电脑、稿纸和门口身份不明的人影" loading="lazy"></div><figcaption>desk-02.jpg · 拍摄时间不详</figcaption></figure>`;return fold?`<details class="v438-night-details"><summary>查看已读取的 desk-02.jpg</summary>${body}</details>`:body;}
@@ -1696,7 +1698,7 @@
     const sheet=recoveryWorksheet();const choices=selected=>'<option value="">请选择已读取的记录</option>'+seen.map(k=>`<option value="${k}" ${k===selected?'selected':''}>${RECOVERY_ALL[k].title}</option>`).join('');
     if(!seen.includes(sheet.left))sheet.left=seen.includes(preferred)?preferred:'';
     if(!seen.includes(sheet.right)||sheet.right===sheet.left)sheet.right='';
-    closeModal();const wrap=openModal(`<button class="modal-close" aria-label="关闭">×</button><div class="modal-kicker">RECOVERY / LOCAL INDEX</div><h2>缓存对照</h2><p>选择两份已读缓存。</p>${recoveryLookupHtml()}<div class="v436-compare"><section><label for="recovery-left">记录 A</label><select id="recovery-left">${choices(sheet.left)}</select><div id="recovery-left-body"></div></section><section><label for="recovery-right">记录 B</label><select id="recovery-right">${choices(sheet.right)}</select><div id="recovery-right-body"></div></section></div><label for="recovery-note">我的推测（非事实证据）</label><textarea id="recovery-note" maxlength="600" rows="3" placeholder="哪些细节相同？哪些仍无法解释？">${escapeHtml(typeof sheet.note==='string'?sheet.note.slice(0,600):'')}</textarea><p id="recovery-feedback" role="status"></p><div class="modal-actions"><button type="button" class="mbtn primary" id="recovery-save">保存私人判断</button><button type="button" class="mbtn" id="recovery-sheet-close">关闭</button></div>`);
+    closeModal();const wrap=openModal(`<button class="modal-close" aria-label="关闭">×</button><div class="modal-kicker">RECOVERY / LOCAL INDEX</div><h2>缓存对照</h2><p>选择两份资料进行对照。</p>${recoveryLookupHtml()}<div class="v436-compare"><section><label for="recovery-left">记录 A</label><select id="recovery-left">${choices(sheet.left)}</select><div id="recovery-left-body"></div></section><section><label for="recovery-right">记录 B</label><select id="recovery-right">${choices(sheet.right)}</select><div id="recovery-right-body"></div></section></div><label for="recovery-note">我的推测（非事实证据）</label><textarea id="recovery-note" maxlength="600" rows="3" placeholder="哪些细节相同？哪些仍无法解释？">${escapeHtml(typeof sheet.note==='string'?sheet.note.slice(0,600):'')}</textarea><p id="recovery-feedback" role="status"></p><div class="modal-actions"><button type="button" class="mbtn primary" id="recovery-save">保存我的推断</button><button type="button" class="mbtn" id="recovery-sheet-close">关闭</button></div>`);
     bindRecoveryLookup(wrap);const left=$('#recovery-left',wrap),right=$('#recovery-right',wrap),feedback=$('#recovery-feedback',wrap);
     function fill(){for(const [sel,body] of [[left,$('#recovery-left-body',wrap)],[right,$('#recovery-right-body',wrap)]]){const k=sel.value,a=RECOVERY_ALL[k];body.innerHTML=seen.includes(k)&&a?`<h3>${a.title}</h3><p>${a.source}</p>${recoveryFragment(k)}<p>${recoveryPair(k).after}</p>${recoveryMedia(k,true)}${k==='E05'?nightDeskMedia(true):''}`:'<p class="v436-empty">尚未选择记录。</p>';}feedback.textContent=left.value&&left.value===right.value?'请选择不同记录。':'';$('#recovery-save',wrap).disabled=!!left.value&&left.value===right.value;}
     left.onchange=right.onchange=fill;fill();$('#recovery-save',wrap).onclick=()=>{if(left.value&&left.value===right.value)return;sheet.left=left.value;sheet.right=right.value;sheet.note=$('#recovery-note',wrap).value.slice(0,600);save();feedback.textContent=storageFailed?'保存失败，请检查浏览器存储设置。':'已保存。';};$('#recovery-sheet-close',wrap).onclick=closeModal;
@@ -1756,7 +1758,7 @@
       const eye=id==='E02'&&severe&&i%5===0;const image=(proof||eye)&&state.settings.horrorImages;
       const kind=phase===0?'system':proof?'proof':eye?'eye':severe?(i%5===1?'paper':i%3===0?'terminal':i%3===1?'tamper':'black'):i%3===1?'tamper':'warn';
       el.className='v426-win v426-'+kind;el.dataset.phase=phase;el.style.zIndex=10+run.serial++;
-      const severeWords=id==='E02'?['第三页还在','谁复印的','那页不能归档','她也查过这页','关掉 A-17','第八版已经排好']:['稿件未锁定','签名栏空着','上一任没有签完','值班编辑已更换','还有一版','等你落款'];
+      const severeWords=id==='E02'?['第三页还在','谁复印的','那页不能归档','她也查过这页','关掉 A-17','第八版排版完成']:['稿件未锁定','签名栏空着','上次签发未完成','值班编辑已更换','还有一版','签发人待填写'];
       const message=phase===0?a.messages[i%3]:phase===1?a.messages[3+i%3]:severeWords[((i-12)%severeWords.length+severeWords.length)%severeWords.length];
       if(severe)el.classList.add('v428-type-'+(i%3));
       const head=phase===0?(id==='E02'?'Internet Explorer':'签版工作站'):proof?'第 8 版 · 未签发':kind==='terminal'?'RECOVERY / '+(id==='E02'?'A-17':'08'):eye?'附件缓存 / 来源不明':i%3===0?'访问中断':i%2?'未知来源的消息':'连接错误';
@@ -1807,7 +1809,7 @@
     if(!state.settings.horrorImages||variant==='desk'&&(id!=='E05'||!nightDeskSeen()))return;
     stopHorror(false);dismissBrowserPopups();closeDrawer();closeModal();
     const game=$('#game'),root=document.createElement('section');root.className='v426-attack v435-attachment-stage v435-'+id+(variant==='desk'?' v438-desk':'');root.dataset.event=id;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label',id==='E03'?'联系人缓存':id==='E04'?'调度附件':'残留印刷附件');
-    root.innerHTML=`<div class="v435-attachment-frame"><header><span>${id==='E03'?'联系人图片 / 未知发件人':id==='E04'?'调度日志附件 / 无日期':variant==='desk'?'desk-02.jpg / 缓存附件':'印刷缓存 / 无署名'}</span><button type="button" class="v435-stage-exit" aria-label="关闭附件">×</button></header><div class="v435-stage-content">${id==='E03'?'<div class="v441-mail-status"><b>草稿　1 封</b><span>收件人：夜班编辑室</span><span class="v446-mail-state">未发送</span></div><img src="assets/horror/unknown-sender.webp" alt="身份不明的陌生面孔"><strong>林秋那张清样还在吗</strong>':id==='E04'?'<div class="v441-dispatch-slip"><b>调度原簿 · 残留引用</b><span>23:40 / 雾</span><p>2006-03-11　2007-08-02　2008-12-19<br>南桥站无人下车</p></div><img src="assets/horror/last-bus.webp" alt="夜间车厢里的陌生乘客"><div class="v441-dispatch-caption"><strong>末班车已经回场<br>站台还有三个人</strong><small>恢复端附件 · 日期 / 车号缺失</small></div>':variant==='desk'?'<img class="v437-press-photo v438-night-photo" src="assets/horror/night-desk.webp" alt="昏暗的办公室，门口站着陌生人影"><strong>灯怎么还亮着</strong>':`<img class="v437-press-photo" src="assets/horror/press-cache.webp" alt="旧印刷机下反复印出无名人像的新闻纸，纸上有暗红错印"><strong>第八版不要再印了</strong>`}</div><footer><div class="v435-fragment"><span>缓存路径</span><code>preview/08/${RECOVERY_FRAGMENT[id]}</code>${variant==='desk'?'<code>desk-02.jpg</code>':''}</div><button type="button" class="v435-stage-exit">返回资料 / Esc</button></footer></div>`;
+    root.innerHTML=`<div class="v435-attachment-frame"><header><span>${id==='E03'?'联系人图片 / 未知发件人':id==='E04'?'调度日志附件 / 无日期':variant==='desk'?'desk-02.jpg / 缓存附件':'印刷缓存 / 无署名'}</span><button type="button" class="v435-stage-exit" aria-label="关闭附件">×</button></header><div class="v435-stage-content">${id==='E03'?'<div class="v441-mail-status"><b>草稿　1 封</b><span>收件人：夜班编辑室</span><span class="v446-mail-state">未发送</span></div><img src="assets/horror/unknown-sender.webp" alt="身份不明的陌生面孔"><strong>林秋那张清样还在吗</strong>':id==='E04'?'<div class="v441-dispatch-slip"><b>调度原簿 · 残留引用</b><span>23:40 / 雾</span><p>2006-03-11　2007-08-02　2008-12-19<br>南桥站无人下车</p></div><img src="assets/horror/last-bus.webp" alt="夜间车厢里的陌生乘客"><div class="v441-dispatch-caption"><strong>末班车已经回场<br>站台还有三个人</strong><small>恢复端附件 · 日期 / 车号缺失</small></div>':variant==='desk'?'<img class="v437-press-photo v438-night-photo" src="assets/horror/night-desk.webp" alt="昏暗的办公室，门口站着陌生人影"><strong>灯怎么还亮着</strong>':`<img class="v437-press-photo" src="assets/horror/press-cache.webp" alt="旧印刷机下反复印出无名人像的新闻纸，纸上有暗红错印"><strong>第八版停印</strong>`}</div><footer><div class="v435-fragment"><span>缓存路径</span><code>preview/08/${RECOVERY_FRAGMENT[id]}</code>${variant==='desk'?'<code>desk-02.jpg</code>':''}</div><button type="button" class="v435-stage-exit">返回资料 / Esc</button></footer></div>`;
     const run={root,game,wasInert:game.inert,focus:document.activeElement,timers:[],observer:null};horrorRun=run;document.body.append(root);game.inert=true;const buttons=[...root.querySelectorAll('button')];buttons.forEach(b=>b.onclick=()=>stopHorror());buttons[1].focus({preventScroll:true});if(id==='E03'&&state.settings.horrorMotion&&state.settings.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches){root.classList.add('v446-draft-reading');const status=$('.v446-mail-state',root);status.textContent='正在读取联系人';run.timers.push(setTimeout(()=>{if(horrorRun!==run)return;status.textContent='收件人已停用';root.classList.remove('v446-draft-reading');root.classList.add('v446-draft-error');},700));}root.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();buttons[document.activeElement===buttons[0]?1:0].focus();}});
   }
 
@@ -1849,7 +1851,7 @@
       const cards={
         E03:`<div class="v428-mail v431-mail"><header>草稿箱 / 1 封未发送邮件</header><div class="v431-mail-head"><span>发件人：—</span><span>收件人：夜班编辑室</span></div><p>林秋那张清样还在吗</p><p>她走的那天没人收走</p><button type="button" class="btn-old v431-inspect" aria-expanded="false">查看草稿状态</button><div class="v431-reveal" hidden><section class="v432-mail-attachment"><header>联系人图片 / 缓存</header><div class="v424-horror-image"><img src="assets/horror/unknown-sender.webp" alt="身份不明的陌生面孔"></div><div class="v424-reduced-copy">[陌生头像已隐藏]</div><div class="v431-inbox-warning">收件人已停用<br><strong>邮件无法投递</strong></div></section></div></div>`,
         E04:`<figure class="v428-bus-photo"><div class="v424-horror-image"><img src="assets/horror/last-bus.webp" alt="旧公交车厢内一名正对镜头的陌生乘客"></div><div class="v424-reduced-copy">[异常附件已隐藏：夜间车厢内有一位身份不明的乘客。]</div><figcaption>附件缓存 / 无拍摄日期<br>原簿引用：2006-03-11 · 2007-08-02 · 2008-12-19</figcaption></figure>${recoveryFragment('E04')}`,
-        E05:`<div class="v428-recovery-error"><header>恢复索引 / NQ-1107</header><p>正文　已恢复<br>附件　索引缺失</p><button type="button" class="btn-old v431-inspect" aria-expanded="false">读取残留索引</button><div class="v431-reveal" hidden><div class="v431-index"><span>BODY.TXT　　OK</span><span>ATTACHMENT　　NOT FOUND</span><span>RESTORE.LOG　　READ ONLY</span></div><div class="v432-spool">${recoveryProof()}</div><strong>第八版不要再印了</strong><small>无署名 · 只读缓存</small></div></div>`
+        E05:`<div class="v428-recovery-error"><header>恢复索引 / NQ-1107</header><p>正文　已恢复<br>附件　索引缺失</p><button type="button" class="btn-old v431-inspect" aria-expanded="false">读取残留索引</button><div class="v431-reveal" hidden><div class="v431-index"><span>BODY.TXT　　OK</span><span>ATTACHMENT　　NOT FOUND</span><span>RESTORE.LOG　　READ ONLY</span></div><div class="v432-spool">${recoveryProof()}</div><strong>第八版停印</strong><small>无署名 · 只读缓存</small></div></div>`
       };
       copy.insertAdjacentHTML('beforeend',cards[id]+`<button type="button" class="btn-old v428-compare-btn">查看原资料与异常记录</button>`);
       $('.v428-compare-btn',copy).onclick=()=>showRecoveryRecord(id);
@@ -1908,11 +1910,11 @@
       if(marker){
         const desk=document.createElement('div');
         desk.className='audit-edition-note';
-        desk.innerHTML='<p>采访本私人核对记录：<b>'+reviewSubmitted()+' 项</b>。如需复核，可查看已读来源。这些私人记录不写入清样正文。</p><button class="mbtn" type="button" data-action="audit">打开调查工作台</button>';
+        desk.innerHTML='<p>已保存的调查判断：<b>'+reviewSubmitted()+' 项</b>。可以回看原文，这些笔记不会写入报纸。</p><button class="mbtn" type="button" data-action="audit">打开调查工作台</button>';
         marker.insertAdjacentElement('afterend',desk);
       }
     }
-    if(r==='/portal/epilogue'&&accessible&&state.ending){const host=$('.release-body',viewport);if(host){const report=document.createElement('section');report.className='v47-archive-report';report.innerHTML='<h3>私人工作站 · 签版时的调查复核</h3>'+reportHtml(state.release?.review);host.append(report);const entry=document.createElement('div');entry.className='v449-epilogue-entry';entry.innerHTML='<button type="button" class="mbtn">制作组后记 / 感谢游玩</button>';host.append(entry);$('button',entry).onclick=()=>showEnding(state.ending);}}
+    if(r==='/portal/epilogue'&&accessible&&state.ending){const host=$('.release-body',viewport);if(host){const report=document.createElement('section');report.className='v47-archive-report';report.innerHTML='<h3>签版时的调查记录</h3>'+reportHtml(state.release?.review);host.append(report);const entry=document.createElement('div');entry.className='v449-epilogue-entry';entry.innerHTML='<button type="button" class="mbtn">制作组后记 / 感谢游玩</button>';host.append(entry);$('button',entry).onclick=()=>showEnding(state.ending);}}
     markLinkStates(viewport);
     $$('img', viewport).forEach(img => {
       img.loading = 'lazy';
@@ -1923,6 +1925,10 @@
     });
     document.title = page.title + ' · 明日讣告';
     const caption = $('#browser-caption-title'); if(caption)caption.textContent=String(page.title).split(' - ')[0];
+    if(currentRendered!==r){
+      supportWindowUntil=0;
+      if(accessible&&supportActiveSeconds>=65&&state.info.length>=2&&state.info.some(id=>['thread_real','date_real','victim_name','page3','pattern'].includes(id))&&state.seenRoutes.length>=5&&/^\/(portal|forum|blog|bus|company|archive)$/.test(r))supportWindowUntil=Date.now()+4500;
+    }
     currentRendered = r;
     window.__mingri_route_site = page.site || routeSite(r);
     if (tab) {
@@ -2316,13 +2322,13 @@
     });
   }
   function addNotebookNote(text,route){
-    if(state.notes.length>=150){toast('采访本摘录已满，请整理后再添加。');return;}
+    if(state.notes.length>=150){toast('调查笔记摘录已满，请整理后再添加。');return;}
     state.notes.push({text:String(text).trim().slice(0,1200),route,kind:'待核',comment:''});save();renderRecords();toast('已加入自选摘录');
   }
   function openNotebookEditor(index,selected=''){
     const n=index===null?{text:selected,route:state.route,kind:'待核',comment:''}:state.notes[index];if(!n)return;
-    const wrap=openModal(`<button class="modal-close" aria-label="关闭">×</button><h2>采访本 · ${index===null?'新摘录':'编辑摘录'}</h2><p class="city-meta">来源：${escapeHtml(fakeUrl(n.route))}</p><label>原文或自记内容<textarea id="note-text" rows="5" maxlength="1200">${escapeHtml(n.text)}</textarea></label><label>自己的判断<select id="note-kind">${['待核','事实','推测','传言'].map(k=>`<option ${n.kind===k?'selected':''}>${k}</option>`).join('')}</select></label><label>备注<textarea id="note-comment" rows="3" maxlength="600">${escapeHtml(n.comment)}</textarea></label><div class="modal-actions"><button class="mbtn primary" id="note-save">保存</button>${index===null?'':'<button class="mbtn" id="note-delete">删除摘录</button>'}</div>`);
-    $('#note-save',wrap).addEventListener('click',()=>{const text=$('#note-text',wrap).value.trim();if(!text){toast('请填写摘录内容');return;}const entry={text,route:n.route,kind:$('#note-kind',wrap).value,comment:$('#note-comment',wrap).value.trim()};if(index===null){if(state.notes.length>=150){toast('采访本已满');return;}state.notes.push(entry);}else state.notes[index]=entry;pendingSelection="";save();closeModal();renderRecords();});
+    const wrap=openModal(`<button class="modal-close" aria-label="关闭">×</button><h2>调查笔记 · ${index===null?'新摘录':'编辑摘录'}</h2><p class="city-meta">来源：${escapeHtml(fakeUrl(n.route))}</p><label>原文或自记内容<textarea id="note-text" rows="5" maxlength="1200">${escapeHtml(n.text)}</textarea></label><label>自己的判断<select id="note-kind">${['待核','事实','推测','传言'].map(k=>`<option ${n.kind===k?'selected':''}>${k}</option>`).join('')}</select></label><label>备注<textarea id="note-comment" rows="3" maxlength="600">${escapeHtml(n.comment)}</textarea></label><div class="modal-actions"><button class="mbtn primary" id="note-save">保存</button>${index===null?'':'<button class="mbtn" id="note-delete">删除摘录</button>'}</div>`);
+    $('#note-save',wrap).addEventListener('click',()=>{const text=$('#note-text',wrap).value.trim();if(!text){toast('请填写摘录内容');return;}const entry={text,route:n.route,kind:$('#note-kind',wrap).value,comment:$('#note-comment',wrap).value.trim()};if(index===null){if(state.notes.length>=150){toast('调查笔记已满');return;}state.notes.push(entry);}else state.notes[index]=entry;pendingSelection="";save();closeModal();renderRecords();});
     const del=$('#note-delete',wrap);if(del)del.addEventListener('click',()=>{state.notes.splice(index,1);save();closeModal();renderRecords();});
   }
 
@@ -2404,7 +2410,7 @@
         tag.addEventListener('click',filter);tag.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();filter();}});
       });
     }
-    $$('.search-hot span', viewport).forEach(tag => tag.addEventListener('click', () => {
+    $$('.search-hot button', viewport).forEach(tag => tag.addEventListener('click', () => {
       const input = $('#search-input');
       if (input) { input.value = tag.textContent.trim(); handleAction('search'); }
     }));
@@ -2413,7 +2419,7 @@
     const arc = $('#archive-input');
     if (arc) arc.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); handleAction('archive-search'); } });
     const si = $('#search-input');
-    if (si) si.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); handleAction('search'); } });
+    if (si) { si.value=state.searches['/search']||''; if(si.value)citySearch('portal',si.value,$('#search-results')); si.addEventListener('input',()=>{if(!si.value.trim()){delete state.searches['/search'];$('#search-results').replaceChildren();save();}}); si.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); handleAction('search'); } }); }
     const au = $('#admin-user'), ap = $('#admin-pass');
     [au, ap].forEach(inp => { if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); handleAction('login'); } }); });
   }
@@ -2465,7 +2471,9 @@
       if (err) err.textContent = '用户名或密码错误。';
       sfx('error');
     } else if (action === 'search') {
-      citySearch('portal', (($('#search-input')||{}).value||''), $('#search-results'));
+      const q=String($('#search-input')?.value||'').trim().slice(0,120);
+      if(q){if(Object.keys(state.searches).length>=80&&!state.searches['/search'])delete state.searches[Object.keys(state.searches)[0]];state.searches['/search']=q;}else delete state.searches['/search'];
+      citySearch('portal',q,$('#search-results'));save();
       sfx('click');
     } else if (action === 'audit') {
       openReviewDesk();
@@ -2517,7 +2525,7 @@
       }
       openSignConfirm(v);
     } else if (action === 'back') {
-      tabGo(-1);
+      if(activeTab()?.historyIndex>0)tabGo(-1);else navigate(SITE_HOME[routeSite(state.route)]||'/portal');
     }
   }
 
@@ -2604,7 +2612,7 @@
       <div class="modal-kicker">SIGN OFF</div>
       <h2>${label}</h2>
       <p>${desc}</p>
-      <p class="sign-quality-note">私人工作台已记录 ${reviewSubmitted()} 项判断、整理 ${timelineStats().placed} 项事件。私人记录不随稿件发布。</p>
+      <p class="sign-quality-note">调查笔记中有 ${reviewSubmitted()} 项判断、${timelineStats().placed} 项时间记录，不随稿件发布。</p>
       ${!horrorFlags().E06&&$('[data-horror-event="E06"]',$('#viewport'))?'<p class="v436-sign-pending">还有一份签版校验缓存尚未读取。<button type="button" class="btn-old" id="sign-cache">读取缓存</button>　也可以直接签版。</p>':''}
       <p style="color:#a6492e">确认后不可撤销。</p>
       <div class="modal-actions">
@@ -2728,7 +2736,7 @@
         <div class="ending-title">${escapeHtml(e.title)}</div>
         <div class="ending-text">${escapeHtml(e.text)}</div>
         <div class="v428-ending-coda"><small>恢复工作站 / 会话结束</small><p>${V447_QUEUE[key]||''}</p></div>
-        <section class="v47-ending-report"><h3>本次调查 · 私人复核</h3>${reportHtml(state.release?.review)}</section>
+        <section class="v47-ending-report"><h3>调查回顾</h3>${reportHtml(state.release?.review)}</section>
         <div class="ending-actions">
           <button class="mbtn primary" data-ending="thanks">继续 · 制作组后记</button>
           <button class="mbtn" data-ending="archive">查看签版后的记录</button>
@@ -2741,7 +2749,7 @@
         <div class="v449-letter-art" aria-hidden="true"><svg viewBox="0 0 280 126" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" stroke-width="1.4" fill="none"><path d="M26 25h174v77H26zM38 36h151M38 45h151M38 57h68v33H38zM116 57h73m-73 8h73m-73 8h73m-73 8h57m-57 8h68M26 102h184l14-13V13H50l-24 12M210 13v76h14"/><path d="M40 83l17-15 13 9 16-17 18 23M49 60h8m172 37h26m-13-13v26"/><circle cx="240" cy="32" r="13"/><path d="M240 24v8l6 4"/></g><path d="M12 110h256" stroke="currentColor" stroke-dasharray="2 4"/></svg></div>
         <div class="thanks-eyebrow">故事结束了 / 写给读到这里的你</div>
         <h2 class="thanks-title" tabindex="-1">谢谢你玩到最后</h2>
-        <div class="thanks-body"><p>${escapeHtml(t)}</p><p>做这部游戏时，我最喜欢的是翻旧论坛、看那些没什么人回复的帖子，再一点点把它们拼进故事里。希望你也曾有那么一会儿，真的觉得自己打开了十七年前的网站。</p><p>如果有哪处没看懂、遇到了 bug，或者只是想聊聊结局，都欢迎告诉我。能有人认真玩完，已经很开心了 (´▽｀)</p></div>
+        <div class="thanks-body"><p>${escapeHtml(t)}</p><p>做这部游戏时，我最喜欢的是翻旧论坛、看那些没什么人回复的帖子，再一点点把它们拼进故事里。希望你也曾有那么一会儿，真的觉得自己打开了十七年前的网站。</p><p>如果有哪处没看懂，或者发现了 bug，欢迎来小红书告诉我。也很想看看大家最后选了哪一版。谢谢你玩到这里 (´▽｀)</p></div>
         <div class="thanks-sign">abc studio　·　《明日讣告》</div>
         ${authorCard()}
         <div class="v449-letter-support"><p>喜欢这部作品的话，也可以自愿支持 1 元，当然，不支持也完全没关系。</p><button class="mbtn" data-thanks-support>♡ 支持后续创作</button></div>
@@ -2794,7 +2802,7 @@
 
   function resetProgress() {
     stopHorror(false);lastMajorEnd=0;
-    supportActiveSeconds=0;supportLastTick=Date.now();
+    supportActiveSeconds=0;supportLastTick=Date.now();supportWindowUntil=0;
     screenGeneration++; $('.print-overlay')?.remove(); $('#loading')?.classList.add('hidden');
     try { localStorage.removeItem(SAVE_KEY); } catch (e) {   }
     state.info = [];

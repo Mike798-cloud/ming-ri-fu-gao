@@ -787,23 +787,20 @@ PAGES['/portal/rss'] = {
 PAGES['/search'] = {
   site: 'portal', title: '回响搜索',
   render: (s) => `
-  <div class="site site-portal">
-    <div class="portal-mast"><div class="portal-logo">回响搜索<small>ECHO SEARCH · 晚报公开资料索引</small></div><div class="portal-date">站点快照：2009-11-09</div></div>
-    <div style="max-width:var(--article-max);margin:18px auto 0;background:rgba(255,252,245,.62);border:1px solid #c9bda8;padding:22px 26px">
-      <p style="font-size:var(--fs-body);line-height:1.9">输入人名、日期或关键词。这里检索晚报已刊内容、分类广告、网站公告与留存头版稿。</p>
-      <div style="display:flex;gap:8px;margin:12px 0">
-        <input id="search-input" type="text" placeholder="输入新闻标题、正文或日期" style="flex:1;padding:7px;border:1px solid #9c9281;background:#fffdf6;font-family:var(--mono);font-size:var(--fs-sm)">
-        <button class="btn-old" data-action="search">搜索</button>
-      </div>
-      <div class="search-scope">不索引未刊来信、私人博客、论坛、其他机构档案、删除帖或 CMS。</div>
-      <div class="search-hot"><b>热门检索</b><span>公交</span><span>图书馆</span><span>菜场</span><span>招聘</span><span>天气</span></div>
-      <div id="search-results" style="font-size:var(--fs-sm);line-height:1.9;color:#4a443a">请输入关键词检索晚报公开资料。</div>
-      <p style="margin-top:14px">${L('/portal', '← 返回头版')}　${L('/portal/archive', '旧刊')}</p>
-    </div>
+  <div class="site echo-search">
+    <div class="echo-top"><span>回响 · 本地资讯搜索</span><span>2009 年 11 月 9 日索引</span></div>
+    <main class="echo-main">
+      <h1 class="echo-logo"><span aria-hidden="true" class="echo-symbol">◎</span> 回响<span>搜索</span><small>ECHO SEARCH</small></h1>
+      <div class="echo-tabs"><b>新闻</b>${L('/portal/archive','旧报刊')}${L('/portal/classifieds','分类信息')}${L('/portal','晚报首页')}</div>
+      <div class="echo-query" role="search"><input id="search-input" type="text" aria-label="搜索关键词" maxlength="120" autocomplete="off"><button type="button" data-action="search">回响一下</button></div>
+      <p class="echo-scope">检索范围：沅川晚报公开报道及公告。不含论坛、博客、未刊稿件和机构内部档案。</p>
+      <div class="search-hot"><b>热门搜索：</b>${['公交','图书馆','菜场','招聘','天气'].map(x=>`<button type="button">${x}</button>`).join('')}</div>
+      <div id="search-results" class="echo-results" aria-live="polite"></div>
+      <p class="echo-links">${L('/portal','沅川晚报')}　|　${L('/forum','沅川论坛')}　|　${L('/archive','城建档案馆')}</p>
+    </main><footer class="echo-foot">© 2009 回响搜索　·　沅川晚报公开资料索引</footer>
   </div>`
 };
 
- 
 PAGES['/forum/board/demolition'] = {
   site: 'forum', title: '拆迁交流 - 沅川论坛',
   render: (s) => `
@@ -1470,8 +1467,8 @@ PAGES['/blog/post/lastword'] = {
         <p>我在报社六年，排过一千多块版。头版是领导的，二版是会议的，三版是广告的。只有讣告栏是我自己挑的字号。</p>
         <p>刚来那年，带我的老师姓郑。他教我，讣告要小，留白要大，名字不能错。他说，人到最后，就剩这么一行字，不能马虎。</p>
         <p>后来他升了总编，再后来，他开始改我的稿子：把“停工”改成“加固”，把“失踪”改成“离家出走”，把“死亡”改成“意外”。我问他为什么，他说，报纸要活。</p>
-        <p>我最近常常想，如果明天没有报纸，南桥会怎么样。大概什么也不会变。太阳照常升起，公交照常开，17 号楼的墙照常有水声。只是没有人再替他们记一天。</p>
-        <p>今天下午去印刷间取样报，打印机里还有一张第八版的清样。是讣告，名字是我，拟刊日期是明天。死亡日期空着。我拿去问郑老师，他看了一眼，说旧模板串了行，让我扔掉。可那张纸上写的是我的全名，不是别人的。</p>
+        <p>今天听说报纸可能办不下去了，也不知道是不是真的。南桥那几件事还没写完，我手上还有几份材料，得想个办法留下来。</p>
+        <p>今天下午去印刷间取样报，打印机里还有一张第八版的清样。是讣告，名字是我，拟刊日期是明天。死亡日期空着。我拿去问郑老师，他看了一眼，说旧模板串了行，让我扔掉。我又看了一遍，确实是林秋两个字。</p>
         <p>我把原稿和那张清样的打印记录都另存了。刚才郑老师又来催我签删改版。我没签。等老周回来，我就去楼下给我妈打个电话。</p>
         <p style="color:#6f6557;font-size:var(--fs-sm)">（草稿未发布。系统自动保存于 23:59。）</p>
         <div class="more">${L('/blog', '← 返回首页')}　${s.info.includes('thread_real') ? L('/blog/post/0311', '未发布草稿') : '<span style="color:#8c8272">未发布草稿随 NQ-1107 缓存封存</span>'}</div>
@@ -1488,15 +1485,15 @@ PAGES['/404'] = {
   <div class="site site-404">
     <div class="ie-head"><div class="ie-icon">×</div><div>沅川晚报 · Internet Explorer</div></div>
     <h1>无法显示网页</h1>
-    <p>您正在查找的页面当前不可用。网站可能遇到技术问题，或者您需要调整浏览器设置。</p>
+    <p>找不到您所请求的页面。该地址可能有误，或未包含在网站备份中。</p>
     <p>请尝试以下操作：</p>
     <ul style="font-size:var(--fs-sm);line-height:1.9;color:#444;margin-left:20px">
-      <li>单击<a href="#" class="navlink" data-route="/portal">刷新</a>按钮，或稍后重试。</li>
+      <li>核对地址后，可使用浏览器上方的刷新按钮重试。</li>
       <li>如果您在地址栏中键入了网址，请确保拼写正确。</li>
-      <li>要检查连接，请单击“工具”菜单，然后单击“Internet 选项”。</li>
+      <li>也可以返回站点首页，从栏目目录重新查找。</li>
     </ul>
     <div class="ie-actions"><button class="ie-btn" data-action="back">返回上一页</button><button class="ie-btn" data-route="/portal">返回首页</button></div>
-    <div class="ie-detail">找不到服务器或 DNS 错误<br>Internet Explorer<br>缓存索引：NQ-____<br>删除者：林秋　删除时间：明天 23:59</div>
+    <div class="ie-detail">HTTP 404 · Not Found<br>Internet Explorer · 本地网页备份</div>
   </div>`
 };
 
@@ -1504,7 +1501,7 @@ PAGES['/403'] = {
   site: '403', title: '无权查看此页',
   render: (s) => {
     const r = s.route || '';
-    let reason = '此地址已失效或不在公开目录内。';
+    let reason = '该页面不在公开目录内，或当前账号没有访问权限。';
     if (r === '/last-edition') reason = '清样未核准，限编辑部账号调阅。处理状态见稿件管理。';
     else if (r.startsWith('/portal/letters') || r.startsWith('/portal/meeting') || r.startsWith('/portal/feature')) reason = '编辑部内部文件，未开放阅览。';
     else if (r.startsWith('/archive/')) reason = '该卷宗不在公开目录内。按档号、姓名或日期申请调阅。';
@@ -1514,7 +1511,7 @@ PAGES['/403'] = {
     <div class="scene-note">HTTP 403 · FORBIDDEN</div>
     <h1>您无权查看此页</h1>
     <p>${reason}</p>
-    <p class="stamp-note">时间：23:59　访问状态：拒绝</p>
+    <p class="stamp-note">HTTP 403 · 访问受限</p>
     <p style="margin-top:14px">${L('/portal', '返回沅川晚报首页')}　${L('/search', '打开站内检索')}</p>
   </div>`;
   }
@@ -1795,7 +1792,7 @@ HIDDEN['/archive/zhaoguoxiang'] = {
         <p>2005-03-12　赵敏到南桥派出所报案，称其兄赵国强 3 月 11 日晚在工地加班后未归。值班民警记录：“工地称其擅自离岗，建议自行寻找。”</p>
         <p>2005-04-06　赵敏第二次报案，提交工资表复印件。派出所答复：“证据不足，不予立案。”</p>
         <p>2006-03-12　赵敏在南桥站候车亭守夜，被保安劝离。当日记录：“情绪激动，无过激行为。”</p>
-        <p>2008-12-20　赵敏第三次报案，并提及三名女工失踪。记录：“已并案，等待上级批示。”</p>
+        <p>2008-12-20　赵敏第三次报案，并提及三名女工失踪。记录：“并案申请已登记，待上级批复。”</p>
         <p>2009-11-05　赵敏向《沅川晚报》去信。编辑林秋签收。</p>
         <p>${I('eight_years', '2026-03-12')}　记录：“报案人赵敏，照例来访。已告知案件结案。其未离开，在候车亭坐到天亮。”</p>
         <p style="font-size:var(--fs-sm);color:#7d7662">末页批注：此卷 2009 年后无正式归档编号。续录人栏空白。</p>
@@ -3242,7 +3239,7 @@ ${v49Ad('/forum/topic/16','电脑维修 · 二手配件','电脑门诊','人民�
 ${v49Box('友情链接',v49Links([['/forum','沅川论坛'],['/bus','南桥公交'],['/company','南桥建设集团'],['/archive','城建档案馆'],['/blog','夜班编辑室'],['/search','回响搜索']]),'v49-blue')}
 </aside></div>${v49Footer([['/portal/about','关于本报'],['/portal/contact','联系方式'],['/portal/rss','RSS'],['/admin','本站管理']],'沅川晚报网络版　2009年11月7日　版权所有')}</div>`);
 PAGES['/company'].render=()=>cityShell('company','首页',`<div class="v49-company-home"><div class="v49-corp-quick">${v49Links([['/company/speech','集团简介'],['/company/projects','工程业绩'],['/company/catalog/2','招标采购'],['/company/catalog/3','人才招聘'],['/company/gallery','员工相册']])}</div><div class="v49-company-grid"><aside>${v49Box('走进南桥',v49Links([['/company/speech','董事长致辞'],['/company/news','集团新闻'],['/company/projects','重点工程'],['/company/delivery','交付资料'],['/company/legacy','项目专题']]),'v49-corp-side')}${v49Box('工程项目',v49Photo('/company/projects','company_project_2009.jpg','南桥花园一期')+L('/company/catalog/1','更多工程项目 »'),'v49-corp-side')}${v49Box('员工天地',v49Photo('/company/gallery','site_workers_2009.jpg','一线项目人员')+L('/company/catalog/4','员工风采 »'),'v49-corp-side')}</aside><main>${v49Box('集团新闻 / NEWS',`<div class="v49-corp-lead"><div>${v49Photo('/company/projects','company_project_2009.jpg','南桥花园一期施工现场')}</div><div><h4>${L('/company/item/1',CITY_COMPANY[0][2])}</h4><p>${CITY_COMPANY[0][3]} ${L('/company/item/1','详细 »')}</p></div></div>${cityList(CITY_COMPANY.filter(a=>a[1]==='集团动态'),cityCompanyRoute)}`,'v49-corp',L('/company/catalog/0','更多 »'))}${v49Box('工程展示 / PROJECTS',cityList(CITY_COMPANY.filter(a=>a[1]==='项目展示'),cityCompanyRoute)+v49Links([['/company/projects','南桥花园一期'],['/company/legacy','项目专题']]),'v49-corp',L('/company/catalog/1','更多 »'))}</main><aside>${v49Box('招标采购',cityList(CITY_COMPANY.filter(a=>a[1]==='招标采购'),cityCompanyRoute)+L('/company/bid','二期招标公告'),'v49-corp-side')}${v49Box('诚聘英才',cityList(CITY_COMPANY.filter(a=>a[1]==='招聘信息'),cityCompanyRoute),'v49-corp-side')}${v49Box('集团文化',`<div class="v49-corp-motto">诚 信<br>质 量<br>责 任</div>${v49Links([['/company/speech','企业理念'],['/company/catalog/4','职工活动'],['/company/statement','集团声明']])}`,'v49-corp-side')}</aside></div>${v49Footer([['/company/speech','集团简介'],['/company/gallery','员工相册'],['/portal','沅川晚报']],'南桥建设集团　NANQIAO CONSTRUCTION GROUP　版权所有')}</div>`);
-PAGES['/archive'].render=()=>cityShell('archive','首页',`<div class="v49-archive-home"><div class="v49-gov-strip"><b>档案公开　服务社会</b>${v49Links([['/archive/catalog','开放目录'],['/archive/reading-room','办事须知'],['/archive/map','馆藏地图']])}</div><div class="v49-gov-grid"><aside>${v49Box('馆务公开',v49Links([['/archive/reading-room','阅览制度'],['/archive/map','馆藏分布'],['/archive/catalog','馆藏范围']]),'v49-gov')}${v49Box('查档办事',`<ol class="v49-process"><li>查询档号、题名</li><li>准备有效证件</li><li>到阅览室申请</li></ol>${L('/archive/reading-room','详细办理规定')}`,'v49-gov')}${v49Box('服务时间','周一至周五<br>09:00—16:30<br>原件不外借。','v49-gov')}</aside><main>${v49Box('馆藏介绍',`<div class="v49-gov-lead">${v49Photo('/archive/map','archive_room_2009.jpg','馆藏库房')}<div><h4>城建档案开放利用</h4><p>开放目录可查询档号、题名及年度；具体图纸、竣工材料按阅览规定办理。</p>${L('/archive/catalog','进入开放目录 »')}</div></div>`,'v49-gov')}${v49Box('开放馆藏目录',citySearchForm('archive','档号、题名、年度、类别')+cityArchiveTable(CITY_ARCHIVE.slice(-8).reverse())+L('/archive/catalog','全部馆藏目录 »'),'v49-gov')}</main><aside>${v49Box('公共服务',v49Links([['/archive/reading-room','档案利用须知'],['/archive/catalog','档案目录检索'],['/archive/map','馆藏地图']]),'v49-gold')}${v49Box('馆藏类别',v49Links([['/archive/catalog','城市规划'],['/archive/catalog','市政道路'],['/archive/catalog','公共建筑']]),'v49-gov')}${v49Box('工作站资料',L('/archive/recovered','恢复的非公开资料索引')+'<p>此索引由恢复工作站提供，不属于档案馆公开目录。</p>','v49-recovery')}</aside></div>${v49Footer([['/archive/reading-room','阅览须知'],['/archive/catalog','馆藏目录'],['/portal','沅川晚报']],'沅川市城建档案馆　2009年')}</div>`);
+PAGES['/archive'].render=()=>cityShell('archive','首页',`<div class="v49-archive-home"><div class="v49-gov-strip"><b>档案公开　服务社会</b>${v49Links([['/archive/catalog','开放目录'],['/archive/reading-room','办事须知'],['/archive/map','馆藏地图']])}</div><div class="v49-gov-grid"><aside>${v49Box('馆务公开',v49Links([['/archive/reading-room','阅览制度'],['/archive/map','馆藏分布'],['/archive/catalog','馆藏范围']]),'v49-gov')}${v49Box('查档办事',`<ol class="v49-process"><li>查询档号、题名</li><li>准备有效证件</li><li>到阅览室申请</li></ol>${L('/archive/reading-room','详细办理规定')}`,'v49-gov')}${v49Box('服务时间','周一至周五<br>09:00—16:30<br>原件不外借。','v49-gov')}</aside><main>${v49Box('馆藏介绍',`<div class="v49-gov-lead">${v49Photo('/archive/map','archive_room_2009.jpg','馆藏库房')}<div><h4>城建档案开放利用</h4><p>开放目录可查询档号、题名及年度；具体图纸、竣工材料按阅览规定办理。</p>${L('/archive/catalog','进入开放目录 »')}</div></div>`,'v49-gov')}${v49Box('开放馆藏目录',citySearchForm('archive','档号、题名、年度、类别')+cityArchiveTable(CITY_ARCHIVE.slice(-8).reverse())+L('/archive/catalog','全部馆藏目录 »'),'v49-gov')}</main><aside>${v49Box('公共服务',v49Links([['/archive/reading-room','档案利用须知'],['/archive/catalog','档案目录检索'],['/archive/map','馆藏地图']]),'v49-gold')}${v49Box('馆藏类别',v49Links([['/archive/catalog','城市规划'],['/archive/catalog','市政道路'],['/archive/catalog','公共建筑']]),'v49-gov')}${v49Box('工作站资料',L('/archive/recovered','恢复的非公开资料索引')+'<p>恢复端留存的事故报告、卷宗附件等，请在此处按日期或档号查阅。非原站公开目录。</p>','v49-recovery')}</aside></div>${v49Footer([['/archive/reading-room','阅览须知'],['/archive/catalog','馆藏目录'],['/portal','沅川晚报']],'沅川市城建档案馆　2009年')}</div>`);
 // A private scrapbook of hand-drawn web decorations, not documentary photographs.
 PAGES['/blog/album']={site:'blog',title:'我的小画夹 - 夜班编辑室',searchable:false,render:()=>`<div class="site site-blog"><div class="blog-wrap">${blogHead()}<main class="blog-main"><article class="blog-post"><h2>小画夹</h2><div class="post-meta">林秋 · 2009-10-21</div><p>翻旧相册的时候挑了几张，平时也没什么好拍的，就当记个日子。</p><div class="v49-scrapbook">${[['cat','猫咪'],['tea','茶杯'],['book','小书签'],['leaf','树叶']].map(([n,t])=>`<figure><img src="assets/period/${n}.svg" alt="${t}"><figcaption>${t}</figcaption></figure>`).join('')}</div><p>${L('/blog','回日志首页')}</p></article></main>${blogSidebar()}</div></div>`};
 
@@ -3257,7 +3254,7 @@ const HORROR_EVENTS = Object.freeze({
   E05:{route:'/forum/recover?NQ-1107', title:'删除失败', source:'NQ-1107 · 恢复端', stage:'restore'},
   E06:{route:'/last-edition', title:'最后的签名', source:'待签清样 · 恢复端', stage:'sign'}
 });
-PAGES['/portal/obituaries/preview']={site:'portal',title:'明日讣告 · 待签队列',render:s=>s.ending?`<div class="site site-portal v424-preview-site"><div class="v424-queue"><h2>第八版 · 历史待签队列</h2><p>初始稿件：郑维，拟刊 2026-11-08；死亡日期未填。</p><p>${V447_QUEUE[s.ending]||''}</p><p>${L('/portal/epilogue','查看处理日志')}　${L('/portal','返回晚报')}</p></div></div>`:`<div class="site site-portal v424-preview-site"><div class="v424-recovery-header"><span>沅川晚报 / 恢复工作站</span><b>2026-11-07　23:59</b></div><div class="v424-queue"><div class="v424-queuebar"><b>OBITUARY / UNSIGNED</b><span>第 8 版 · 未签发</span></div><div class="v424-queue-head"><span>自动生成稿件　/　署名为空</span><h2>讣　告</h2><p>拟刊发日期：<strong>2026 年 11 月 8 日</strong></p></div><div class="v424-proof"><figure class="v424-horror-image"><img src="assets/horror/obituary-proof.webp" alt="待签样张上有暗红渗墨痕迹的虚构老人遗像"><figcaption>预览图层 · 恢复端显示异常</figcaption></figure><div class="v424-reduced-copy">[异常图像已隐藏，可在设置中开启惊悚图片。]</div><div class="v424-fields"><dl><dt>姓名</dt><dd>郑维</dd><dt>年龄</dt><dd>71 岁</dd><dt>身份</dt><dd>原《沅川晚报》总编辑</dd><dt>死亡日期</dt><dd class="v424-blank">未填写</dd><dt>签发人</dt><dd class="v424-blank">未填写</dd></dl></div></div><div class="v424-queue-note"><b>恢复端记录</b><p>2009 年 11 月 7 日的末版尚未签发，值班编辑林秋当晚死亡。此稿不在 2009 年网站备份中：恢复时新增，模板编号仍为 08。死亡日期与签发人为空。</p><details class="v447-source" open><summary>核对近期公开报道（恢复者留存）</summary><div class="v447-source-body"><small>沅川市融媒体中心 · 2026-11-07 18:20 · 当代网页文字存档</small><h3>老报人座谈会在市图书馆举行</h3><p>今日下午，市图书馆举行地方报刊史座谈会。原《沅川晚报》总编辑郑维到场，向图书馆捐赠旧报合订本，并接受现场采访。他表示，明日上午还将参加地方文献展的开幕活动。</p><small>来源：域名恢复者于当晚 22:10 保存的公开报道；并非 2009 年备份。此记录证明郑维当日下午仍健在，不证明此后任何时刻的生死。</small></div></details><p class="v447-queue-question">当天还在接受采访的人，为什么已经有了待签讣告？</p></div><div class="v424-queue-links">${L('/portal/obituaries','查看原讣告栏')}　${L('/portal/aftermath','查看网站恢复记录')}　${L('/portal','返回晚报')}</div></div></div>`};
+PAGES['/portal/obituaries/preview']={site:'portal',title:'明日讣告 · 待签队列',render:s=>s.ending?`<div class="site site-portal v424-preview-site"><div class="v424-queue"><h2>第八版 · 历史待签队列</h2><p>初始稿件：郑维，拟刊 2026-11-08；死亡日期未填。</p><p>${V447_QUEUE[s.ending]||''}</p><p>${L('/portal/epilogue','查看处理日志')}　${L('/portal','返回晚报')}</p></div></div>`:`<div class="site site-portal v424-preview-site"><div class="v424-recovery-header"><span>沅川晚报 / 恢复工作站</span><b>2026-11-07　23:59</b></div><div class="v424-queue"><div class="v424-queuebar"><b>OBITUARY / UNSIGNED</b><span>第 8 版 · 未签发</span></div><div class="v424-queue-head"><span>自动生成稿件　/　署名为空</span><h2>讣　告</h2><p>拟刊发日期：<strong>2026 年 11 月 8 日</strong></p></div><div class="v424-proof"><figure class="v424-horror-image"><img src="assets/horror/obituary-proof.webp" alt="待签样张上有暗红渗墨痕迹的虚构老人遗像"><figcaption>预览图层 · 恢复端显示异常</figcaption></figure><div class="v424-reduced-copy">[异常图像已隐藏，可在设置中开启惊悚图片。]</div><div class="v424-fields"><dl><dt>姓名</dt><dd>郑维</dd><dt>年龄</dt><dd>71 岁</dd><dt>身份</dt><dd>原《沅川晚报》总编辑</dd><dt>死亡日期</dt><dd class="v424-blank">未填写</dd><dt>签发人</dt><dd class="v424-blank">未填写</dd></dl></div></div><div class="v424-queue-note"><b>恢复端记录</b><p>2009 年 11 月 7 日的末版尚未签发，值班编辑林秋当晚死亡。此稿不在 2009 年网站备份中：恢复时新增，模板编号仍为 08。死亡日期与签发人为空。</p><details class="v447-source" open><summary>附：当日新闻存档</summary><div class="v447-source-body"><small>沅川市融媒体中心 · 2026-11-07 18:20 · 当代网页文字存档</small><h3>老报人座谈会在市图书馆举行</h3><p>今日下午，市图书馆举行地方报刊史座谈会。原《沅川晚报》总编辑郑维到场，向图书馆捐赠旧报合订本，并接受现场采访。他表示，明日上午还将参加地方文献展的开幕活动。</p><small>来源：域名恢复者于当晚 22:10 保存的公开报道（2026 年留存，非原站备份）。</small></div></details></div><div class="v424-queue-links">${L('/portal/obituaries','查看原讣告栏')}　${L('/portal/aftermath','查看网站恢复记录')}　${L('/portal','返回晚报')}</div></div></div>`};
 const v424Portal=PAGES['/portal'].render;
 PAGES['/portal'].render=s=>v424Portal(s).replace('<div class="v49-portal-home">',`<div class="v49-portal-home"><aside class="v424-restore-strip"><span class="v424-restore-mark">恢复工作站 · 2026-11-07</span><span>${s.ending ? '<b>历史工作副本</b>　待签队列已完成本次处理' : '<b>发现 1 份尚未签发的讣告</b>　原值班编辑林秋于2009年死亡<br>原总编辑郑维今日仍有公开活动记录，讣告却拟于明日刊发'}</span>${L('/portal/obituaries/preview',s.ending?'查看历史队列 »':'打开待签预览 »')}</aside>`);
 const v424Obits=PAGES['/portal/obituaries'].render;
