@@ -1,0 +1,134 @@
+/* V4.52: retain each established skin; change hierarchy and page-specific details. */
+#viewport:has(>.period-client-line){background:#dfe9ef}
+#viewport:has(>.site-blog){background:#e7ebd9}
+#viewport:has(>.period-archive){background:#edf1ed}
+#viewport:has(>.site-blog)>.period-client-line{max-width:960px}
+.period-client-line{width:min(1080px,100%);margin:10px auto 0;padding:7px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px 18px;flex-wrap:wrap;background:#f1f0eb;border:1px solid #aeb3ac;color:#51564f;font:12px/1.6 Arial,SimSun,"宋体",sans-serif}
+.period-client-line b{color:#5a483d;font-weight:normal}.period-client-line a{color:#245677;text-decoration:underline}.period-client-line nav{display:flex;flex-wrap:wrap;gap:5px 16px}.period-client-hook{border-left:3px solid #8b463b}.period-client-hook>span:last-child{color:#3c454a}
+.site-frame-portal .portal-mast{position:relative}.site-frame-portal .period-edition-mark{position:absolute;left:335px;top:18px;display:flex;gap:3px;align-items:baseline;padding:1px 7px;border-bottom:2px solid #ac3227;color:#9f2924;font:15px/1.2 SimSun,serif;text-decoration:none!important;background:#fff9}.period-edition-mark b{font:italic bold 28px Georgia,serif}
+#game .site-frame-portal .v49-portal-grid{grid-template-columns:minmax(0,1fr) minmax(0,2.25fr) minmax(0,1fr);gap:8px}
+#game .site-frame-portal .v49-portal-grid>main{gap:9px}
+#game .site-frame-portal .v49-headlines{border-inline:0;border-bottom:1px solid #a9c0d4}
+#game .site-frame-portal .v49-headlines>.v49-boxbody{padding-inline:4px}
+.period-lead-photo{float:left;width:46%;margin:3px 10px 5px 0}.period-lead-photo img{display:block;width:100%;height:135px;object-fit:cover}.period-lead-photo figcaption{font-size:11px;line-height:1.5;color:#52626d;text-align:center;padding:3px}
+#game .site-frame-portal .v49-topnews>h2{text-align:center;font-size:23px;line-height:1.45;margin:5px 0 10px}.v49-topnews>h4{clear:both;padding-top:5px}.v49-topnews>.city-list{clear:both}
+#game .site-frame-portal .v49-topnews>p{font-size:14px;line-height:1.9;color:#45494b}
+#game .site-frame-portal .v49-banners{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0}
+#game .site-frame-portal .v49-banners .v49-ad{min-height:63px;padding:4px 7px}
+#game .site-frame-portal .v49-banners .v49-ad strong{font-size:20px!important;line-height:1.25}
+#game .site-frame-portal .v49-banners .v49-ad small,#game .site-frame-portal .v49-banners .v49-ad em{font-size:11px}
+.period-old-editions{border-top:2px solid #3b78a6;margin-top:5px}.period-old-editions>h3{font: bold 14px/1.8 SimSun,serif;color:#285879;background:#e7f0f7;padding:2px 6px}.period-old-editions h3 small{float:right;font-size:11px;font-weight:normal}.period-old-editions>div{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:9px 4px}.period-old-editions>div>a{display:flex;flex-direction:column;text-align:center;gap:5px;font-size:11px}
+.period-paper-mini{display:block;height:99px;background:#fffef8;border:1px solid #a9a9a2;padding:5px;color:#333;overflow:hidden;box-shadow:2px 2px #bcc6cb55}.period-paper-mini>b{display:block;border-bottom:3px double #555;font: bold 14px/1.5 SimSun,serif}.period-paper-mini i{display:inline-block;width:27%;height:59px;margin:4px 1%;background:repeating-linear-gradient(to bottom,#888 0 1px,transparent 1px 4px);border-inline:1px solid #ddd;opacity:.6}
+.period-photo-update{font-size:12px!important;color:#6c7378;text-align:right;border-top:1px dotted #c1c8ce;padding-top:8px}
+
+/* One forum system serves both the main case and everyday conversations. */
+#game .site-frame-forum .period-thread-host>.thread-post{display:grid;grid-template-columns:150px minmax(0,1fr);border:1px solid #afc7df;border-bottom:0;margin:0;background:#fff}
+#game .site-frame-forum .period-thread-host>.thread-post:last-of-type{border-bottom:1px solid #afc7df}
+#game .site-frame-forum .period-thread-host .life-author{padding:10px;background:#eaf2f9;border-right:1px solid #c0d3e4}
+#game .site-frame-forum .period-thread-host .life-author>b{display:block;font:bold 14px/1.5 SimSun,serif}
+#game .site-frame-forum .period-thread-host .life-author small{display:block;font:11px/1.8 Tahoma,SimSun,serif;color:#536779}
+.period-default-avatar{display:grid;place-items:center;width:58px;height:58px;margin:8px 0;background:linear-gradient(#e0e8ef,#bccbd8);border:1px solid #9cb3c5;color:#738795;font:28px SimSun,serif}
+#game .site-frame-forum .period-thread-host .post-head{padding:5px 11px;font-size:12px;border-bottom:1px solid #d2dfeb;background:linear-gradient(#fff,#edf4fa)}
+#game .site-frame-forum .period-thread-host .post-body{min-height:90px;padding:13px 14px;font-size:15px;line-height:1.8;display:block}
+#game .site-frame-forum .period-thread-host .sig{font-size:12px;color:#8a9297;margin-top:13px;padding-top:6px;max-width:85%;border-top:1px dashed #c9d3dc}
+.period-topic-heading{padding:4px 2px 11px;color:#325a7b;line-height:1.65}.period-topic-heading>div{font-size:12px}.period-topic-heading h2{font:bold 20px/1.6 SimSun,serif;margin:8px 0 0;color:#203d58}.period-topic-heading>span{font-size:11px;color:#788b9b}
+.period-post-tools{display:flex;justify-content:flex-end;gap:14px;padding:2px 11px 6px;font:12px/1.6 SimSun,serif;color:#36618a}.period-post-tools button{text-decoration:underline;padding:3px 2px;min-height:24px}
+.period-quote-preview{margin:0 12px 12px;padding:9px 11px;background:#f5f7fa;border:1px solid #bdcad7;font-size:13px;color:#394958}.period-quote-preview small{display:block;color:#677685;font-size:11px}.period-quote-preview blockquote{border-left:3px solid #a9bacb;padding:6px 10px;margin:7px 0;white-space:pre-line}.period-quote-preview button{border:1px outset #ccd7df;background:#e7edf2;padding:4px 10px;font-size:12px}
+
+/* Personal blog: keep the plant template and photo, make posts a continuous journal. */
+#game .site-frame-blog .blog-wrap{grid-template-columns:minmax(0,1fr) 210px!important;gap:11px 15px;grid-template-areas:"mast mast" "nav nav" "main side"}
+#game .site-frame-blog .blog-head{grid-area:mast}
+#game .site-frame-blog .life-blog-nav{grid-area:nav}
+#game .site-frame-blog .blog-main{grid-area:main;grid-column:auto!important;grid-row:auto!important;min-width:0;background:#fffefb;border:1px solid #c2ccac;padding:8px 20px 16px}
+#game .site-frame-blog .life-blog-side{grid-area:side;grid-column:auto!important;grid-row:auto!important;min-width:0}
+#game .site-frame-blog .life-blog-list>.blog-post{padding:16px 0 18px;margin:0;border:0;border-bottom:1px solid #bcc8ac;background:transparent;box-shadow:none}
+#game .site-frame-blog .blog-main .blog-post h2{font-size:22px;line-height:1.5;margin:3px 0 6px}
+#game .site-frame-blog .blog-main .blog-post h2 a{text-decoration:none}.site-frame-blog .blog-post h2 a:hover{text-decoration:underline!important}
+#game .site-frame-blog .blog-main .blog-post p{font-size:16px;line-height:1.95;margin:10px 0;text-align:left;color:#353c30}
+#game .site-frame-blog .blog-main .post-meta{font:12px/1.7 Arial,SimSun,serif;color:#818a74}
+#game .site-frame-blog .v49b-blog-snapshot{margin:5px 0 8px;border:0;border-bottom:1px dotted #b6c1a2;background:transparent;padding:6px 0 10px}
+#game .site-frame-blog .life-blog-list>.city-search{margin:0 0 9px;padding:4px 0;background:transparent;border:0;font-size:12px}
+#game .site-frame-blog .life-blog-side .side-block{box-shadow:none;border-color:#bbc6a4;background:#fffff6}
+#game .site-frame-blog .life-blog-side h3{background:#e0e9cb;border-bottom:1px solid #c6d0b5;color:#4d6537}
+.period-blog-friends>div{display:flex;gap:8px;justify-content:space-between}.period-blog-friends a{display:flex!important;flex-direction:column;align-items:center;font-size:11px!important}.period-blog-friends .life-avatar{width:42px;height:42px;margin:2px 0 4px}.period-blog-friends .life-avatar img{width:100%;height:100%;object-fit:cover}
+
+/* Service pages: compact section navigation, real content in its own reading column. */
+.period-service-body{display:grid;grid-template-columns:170px minmax(0,1fr);gap:17px;align-items:start}
+.period-section-nav{border:1px solid #bbcad4;background:#f0f5f8;padding-bottom:10px;font:13px/1.6 SimSun,serif}.period-section-nav h3{font:bold 14px/1.7 SimSun,serif;background:linear-gradient(#f7fbff,#c7dce9);border-bottom:1px solid #afc7d6;padding:5px 10px;color:#2d5a78}.period-section-nav>a{display:block;padding:7px 11px;border-bottom:1px dotted #c7d4dc;color:#365f7c}
+.period-service-content{min-width:0;padding:5px 6px 20px}.period-service-content>h2,.period-service-content .city-article>h2{font-size:23px;line-height:1.5;padding-bottom:10px;border-bottom:1px solid #c7d0d5}.period-service-content .city-article>p{font-size:16px;line-height:1.95;margin:18px 0}.period-service-content .city-meta{font-size:12px;line-height:1.6;margin:9px 0 16px;color:#777}
+.period-company .period-section-nav{background:#f6f3f1;border-color:#cfc8c3}.period-company .period-section-nav h3{background:linear-gradient(#faf8f6,#e5dfda);border-color:#cfc1b7;color:#8b332b}.period-company .period-section-nav>a{color:#6d4f42;border-color:#dbd1c9}
+#game .period-company:has(.v49-company-home) .v49-company-grid{grid-template-columns:200px minmax(0,1fr)}
+#game .period-company .v49-company-grid>aside:last-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#game .period-company .v49-company-grid>main .v49-box{border:0;border-bottom:1px solid #c6bcb4}
+#game .period-company .v49-company-grid>main .v49-box>h3{background:transparent;border-top:0;border-bottom:2px solid #a4372c;padding:5px 2px;color:#8b2e24}
+#game .period-archive .v49-gov-grid{grid-template-columns:180px minmax(0,1fr)}
+#game .period-archive .v49-gov-grid>aside:last-child{display:none}
+#game .period-archive .v49b-archive-photos{display:none}
+#game .period-archive .v49-gov-grid>main>.v49-box{border:0}.period-archive .archive-table{font-size:13px}.period-archive .archive-table th{white-space:nowrap}
+.period-line-index{margin:10px 0 14px;padding:8px 10px;border:1px solid #b2c9bf;background:#f0f7f3;font-size:12px}.period-line-index>b{font-size:14px;color:#276a58}.period-line-index>span{margin-left:10px;color:#6e8278}.period-line-index>div{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.period-line-index a{display:flex;align-items:baseline;gap:3px;padding:2px 9px;background:#fff;border:1px solid #9ebdb0;color:#296655;text-decoration:none!important}.period-line-index a b{font: bold 20px Arial,sans-serif}.period-line-index a small{font-size:11px}.period-line-index a:hover{background:#d8ebe1}
+
+/* Restored material belongs to the 2026 reader, not to a public 2009 institution. */
+#game .site.site-recovery{width:min(1000px,100%);max-width:1000px;margin:0 auto;background:#faf9f4;border:1px solid #a8aaa0;color:#30372f;min-height:0;font-family:SimSun,"宋体",serif}
+.period-source-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 17px;background:#3d4942;color:#f6f4e9;font:12px/1.7 Arial,SimSun,serif;border-bottom:3px solid #b9b39c}.period-source-head>div{display:flex;gap:17px;flex-wrap:wrap}.period-source-head b{font-weight:normal;color:#e3d9b8}.period-source-head nav{display:flex;gap:17px}.period-source-head a{color:#f3f1df}
+.period-source-title{padding:23px 27px 16px;border-bottom:1px solid #c7c6b8;background:linear-gradient(90deg,#eeece1,#faf9f4)}.period-source-title small{font-size:12px;color:#746a4f}.period-source-title h1{font:bold 26px/1.5 SimSun,serif;margin:4px 0 8px;letter-spacing:0}.period-source-title p{font-size:13px;line-height:1.7;color:#5d6358}.period-source-title>span{display:block;margin-top:5px;font-size:12px;color:#7a7e73}
+.period-source-body{padding:20px 27px 28px;min-width:0}.period-source-body p{font-size:16px;line-height:1.95;margin:10px 0}.period-source-body .blog-post{min-height:0!important;background:transparent;border:0;padding:0}.period-source-body .blog-comments{margin-top:24px}.period-source-body .doc{border-color:#bdbfaf;background:#fffef9;max-width:none;box-shadow:none}.period-source-body .scene-photo img{max-height:230px;object-fit:cover}.period-source-body .archive-cols{gap:18px}.period-source-body a{color:#325f75}.period-source-body .archive-bar{background:#edece3;color:#505849;border-color:#c8c8bc}.period-source-body [style*="min-height"]{min-height:0!important}
+.period-source-foot{border-top:1px solid #ceccbd;padding:10px 27px;font-size:12px;color:#77786d;background:#efeee6}.period-source-foot a{color:#426253}
+.period-table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}.period-table-scroll:focus-visible{outline:2px solid #52777b;outline-offset:2px}
+
+@media(max-width:980px) and (min-width:681px){
+ #game .site-frame-portal .v49-portal-grid{grid-template-columns:minmax(0,1fr) minmax(0,2.2fr)}
+ #game .site-frame-portal .v49-portal-grid>aside:last-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ #game .site-frame-blog .blog-wrap{grid-template-columns:minmax(0,1fr) 185px!important}
+ .period-service-body{grid-template-columns:145px minmax(0,1fr);gap:10px}
+}
+@media(max-width:680px){
+ .period-client-line{font-size:11px;margin-bottom:6px;padding:6px 8px;gap:3px}.period-client-line a,.period-client-line nav a{display:inline-flex;min-height:36px;align-items:center}.period-client-line nav{gap:3px 14px}
+ .site-frame-portal .period-edition-mark{display:none}
+ #game .site-frame-portal .v49-portal-grid{grid-template-columns:minmax(0,1fr);gap:9px}
+ #game .site-frame-portal .v49-portal-grid>main{grid-row:1}
+ #game .site-frame-portal .v49-portal-grid>aside:last-child{display:flex;grid-column:1}
+ #game .site-frame-portal .v49-topnews>h2{font-size:21px;text-align:left}
+ .period-lead-photo{width:44%;margin-right:9px}.period-lead-photo img{height:105px}.period-lead-photo figcaption{font-size:10px}
+ #game .site-frame-portal .v49-topnews>p{font-size:14px;line-height:1.7}
+ #game .site-frame-portal .v49-banners .v49-ad strong{font-size:18px!important}
+ #game .site-frame-forum .period-thread-host{margin:7px!important}
+ #game .site-frame-forum .period-thread-host>.thread-post{grid-template-columns:72px minmax(0,1fr)}
+ #game .site-frame-forum .period-thread-host .life-author{padding:8px 5px}
+ #game .site-frame-forum .period-thread-host .life-author>b{font-size:12px;overflow-wrap:anywhere}
+ #game .site-frame-forum .period-thread-host .life-author small{font-size:10px;line-height:1.65;overflow-wrap:anywhere}
+ #game .site-frame-forum .period-thread-host .life-avatar,.period-default-avatar{width:42px;height:42px;margin:7px 0}
+ #game .site-frame-forum .period-thread-host .post-head{padding:6px;font-size:10px;gap:3px;flex-wrap:wrap}
+ #game .site-frame-forum .period-thread-host .post-body{padding:10px 9px;font-size:15px;line-height:1.85}
+ .period-post-tools{gap:13px;padding:1px 9px 3px}.period-post-tools button{min-height:40px;font-size:12px}
+ .period-topic-heading h2{font-size:19px}.period-quote-preview{margin:0 7px 8px;padding:7px}.period-quote-preview button{min-height:40px}
+ #game .site-frame-blog .blog-wrap{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"mast" "nav" "main" "side";gap:8px}
+ #game .site-frame-blog .blog-main{padding:6px 13px 14px}
+ #game .site-frame-blog .blog-main .blog-post p{font-size:16px;line-height:1.9}
+ #game .site-frame-blog .blog-main .blog-post h2{font-size:21px}
+ #game .site-frame-blog .life-blog-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #game .site-frame-blog .life-blog-side .side-block{margin:0;min-width:0}
+ #game .site-frame-blog .life-blog-side .period-blog-friends{grid-column:1/-1}
+ #game .site-frame-blog .blog-main .city-search label{flex:1;min-width:0}
+ #game .site-frame-blog .blog-main .city-search input{width:100%;min-width:0;font-size:16px}
+ .period-service-body{display:block}.period-section-nav{display:flex;flex-wrap:wrap;align-items:center;margin-bottom:10px;padding:3px 6px;gap:0 12px}.period-section-nav h3{background:none;border:0;font-size:12px;padding:3px}.period-section-nav>a{padding:5px 0;min-height:40px;border:0;font-size:13px}.period-service-content{padding:3px 2px 15px}
+ #game .period-company:has(.v49-company-home) .v49-company-grid,#game .period-archive .v49-gov-grid{grid-template-columns:minmax(0,1fr)}
+ #game .period-company .v49-company-grid>aside:last-child{display:flex;grid-column:1}
+ #game .period-company .v49-company-grid>main{grid-row:1}
+ #game .period-archive .v49-gov-grid>aside:first-child{display:flex;flex-direction:column;grid-column:1}
+ #game .period-archive .v49-gov-grid>main{grid-row:1}
+ .period-line-index a{min-height:42px;padding:5px 10px}.period-line-index>span{display:block;margin:0}
+ .period-source-head{padding:8px 11px;gap:2px}.period-source-head nav a{display:flex;align-items:center;min-height:36px}
+ .period-source-title{padding:15px 13px 12px}.period-source-title h1{font-size:22px}.period-source-title p{font-size:12px}
+ .period-source-body{padding:13px 11px 20px}.period-source-body p{font-size:16px;line-height:1.9}.period-source-body .doc{padding:12px 10px}.period-source-body .archive-cols{display:block}.period-source-body .archive-cols>*{margin-bottom:14px}.period-source-foot{padding:8px 12px;line-height:1.8}
+ .period-source-body table{font-size:13px}.period-source-body table th,.period-source-body table td{padding:8px 7px}
+ .period-service-content h2{font-size:21px!important}.period-table-scroll{margin:6px 0}.period-table-scroll table{min-width:470px}
+}
+@media(prefers-reduced-motion:reduce){.period-client-line *,.period-post-tools *{transition:none!important;animation:none!important}}
+
+#game .site-frame-portal .v49-banners.period-small-ads{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.period-source-head a.is-current{color:#f7eccd!important}
+.period-source-body .archive-search{margin:0 0 15px}
+.period-source-body .archive-search input{font-size:16px;min-width:0}
+.period-more-drafts{position:relative}.period-more-drafts summary{cursor:pointer;text-decoration:underline;color:#245677}.period-more-drafts>div{position:absolute;right:0;top:100%;z-index:15;min-width:155px;padding:5px 10px;background:#f5f3e8;border:1px solid #a9b19f;box-shadow:2px 3px 5px #0002}.period-more-drafts a{display:block;white-space:nowrap;padding:5px 0}
+.period-recovery-appendix{width:min(1000px,100%);margin:14px auto 22px;border:1px solid #a8aaa0;background:#faf9f4;color:#394437;font-family:SimSun,serif}.period-recovery-appendix>header{padding:10px 18px;border-bottom:1px solid #c9c7b6;background:#eae9df}.period-recovery-appendix small{font:11px Arial,SimSun,serif;color:#747364}.period-recovery-appendix h2{font:bold 19px/1.6 SimSun,serif;margin-top:4px}.period-appendix-body{padding:10px 18px 16px}.period-appendix-body p{font-size:15px!important;line-height:1.9;margin:8px 0}.period-appendix-body a{color:#345e72}
+@media(max-width:680px){.period-recovery-appendix>header,.period-appendix-body{padding:10px 13px}.period-more-drafts>div{right:0}.period-private-letters>a{display:block;min-height:44px;line-height:1.8;padding:7px 0}}

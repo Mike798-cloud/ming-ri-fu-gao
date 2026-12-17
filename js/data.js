@@ -343,18 +343,18 @@ PAGES['/forum/thread/1'] = {
     <div class="forum-head"><div class="forum-logo">南桥站到底怎么了？<small>南桥站 · 第 3 页</small></div><div class="forum-user">${L('/forum', '返回版面')}</div></div>
     <div style="max-width:var(--article-max);margin:12px auto 0">
       <div class="thread-post"><div class="post-head"><span>楼主：老南桥</span><span>2009-11-07 22:03</span></div><div class="post-body">
-        最近南桥站是不是不太对？我连着三个礼拜值夜班，末班车到站，站台上一个人都没有，但地上有伞、有鞋，还有一张公交卡。司机也不停车！
+        最近南桥站是不是不太对？最近几次值夜班，我路过南桥站，都没见着等车的人，地上倒有东西。伞、鞋，还有一张公交卡，也不知道是不是谁落的。常坐末班车的见过吗？
         <div class="sig">老南桥 · 南桥老街 17 号</div>
       </div></div>
       <div class="thread-post"><div class="post-head"><span>2 楼：夜班工人</span><span>2009-11-07 22:19</span></div><div class="post-body">
         别瞎说。末班车 23:40，我天天坐。你是不是看错了！
         <div class="sig">夜班工人 · 17 路常客</div>
       </div></div>
-      <div class="thread-post"><div class="post-head"><span>3 楼：夜班</span><span>2009-11-07 23:58</span></div><div class="post-body">
+      <div class="thread-post"><div class="post-head"><span>3 楼：夜班</span><span>2009-11-07 23:28</span></div><div class="post-body">
         楼主记错了。要查就去站务公告，编号是 ${I('thread_fake', 'NQ-1108')}，别搞错。
         <div class="sig">夜班 · 我一直在看。</div>
       </div></div>
-      <div class="thread-post" style="border-style:dashed"><div class="post-head"><span>4 楼：linqiu</span><span>2009-11-07 23:59</span></div><div class="post-body" style="color:#6f6557">
+      <div class="thread-post" style="border-style:dashed"><div class="post-head"><span>4 楼：linqiu</span><span>2009-11-07 23:36</span></div><div class="post-body" style="color:#6f6557">
         该帖已被删除。删除人：linqiu。
         <div class="sig">${L('/forum/recover', '申请恢复主题 →')}</div>
       </div></div>
@@ -1131,7 +1131,7 @@ PAGES['/portal/letters'] = {
         <b>南桥的老住户</b>　2009-11-02<br>
         编辑同志：我们 17 号楼的裂缝又大了。居委会说是正常沉降，可我一到晚上就听见墙里有水声。你们能不能来看看？不要只登领导剪彩的照片。
       </div>
-      <p style="font-size:var(--fs-xs);color:#6f6557">（另两封来信涉及个人隐私，未刊登。原信由编辑部留存。）</p>
+      <p style="font-size:var(--fs-xs);color:#6f6557">（另有来信涉及个人隐私，未刊登，原信由编辑部留存。）</p>
       <p style="margin-top:12px">${L('/portal/letters/zhaomin', '赵敏来信（编辑部备份）')}　${L('/portal/letters/worker', '夜班工人的匿名信（编辑部备份）')}　${L('/portal/letters/teacher', '代笔老师的来信（编辑部备份）')}　${L('/portal', '← 返回头版')}</p>
     </div>
   </div>`
@@ -1360,7 +1360,7 @@ PAGES['/archive/reading-room'] = {
         <p>一、查档请出示有效证件，填写调阅单。未编目卷宗不对外。</p>
         <p>二、涉及个人隐私、在办案件或内部审计的卷宗，须经原单位同意。</p>
         <p>三、不得撕页、涂改、折角。发现缺页请立即告知管理员。</p>
-        <p>四、阅览室开放时间：周一至周五 09:00—17:00。夜间不开放。</p>
+        <p>四、阅览室开放时间：周一至周五 09:00—16:30。夜间不开放。</p>
         <p>五、2005 年 3 月事故卷（A-17）第 3 页缺失，已在 2009 年 10 月登记。调阅者如发现该页，请交回。</p>
         <p style="font-size:var(--fs-sm);color:#7d7662">管理员批注：10 月 26 日，晚报林同志复印缺页说明一张。30 日又来，复印了旧调阅登记一张。她问第 3 页有没有人补交过，我说没有。她说回报社查另一份。</p>
         <p style="font-size:var(--fs-sm);color:#7d7662">又批注：11 月 8 日，晚报郑同志来，把 A-17 的调阅单收走了。他说，林同志的事，报社统一处理。</p>
@@ -1718,7 +1718,7 @@ PAGES['/company/statement'] = {
         <p style="font-size:var(--fs-body);line-height:2;color:#284a5e">二、所谓“三名女工失踪”，系个别离职人员因劳资纠纷散布的不实信息，与集团无关。</p>
         <p style="font-size:var(--fs-body);line-height:2;color:#284a5e">三、南桥花园一期系市优质工程，欢迎社会各界监督。对继续传播谣言者，我集团保留追究法律责任的权利。</p>
         <p style="font-size:var(--fs-body);line-height:2;color:#284a5e">四、个别媒体从业人员未经核实，采信匿名信源，干扰企业正常经营。我集团已向有关部门反映，希望媒体自重。</p>
-        <p style="font-size:var(--fs-sm);color:#5e6e7a;margin-top:12px">落款：南桥建设集团办公室　2009 年 11 月 6 日<br>（声明未盖公章。文末联系电话为 8823-1108。）</p>
+        <p style="font-size:var(--fs-sm);color:#5e6e7a;margin-top:12px">落款：南桥建设集团办公室　2009 年 11 月 6 日<br>联系电话：8823-1108</p>
         <p style="margin-top:12px">${L('/company', '← 返回首页')}　${L('/company/safety', '安全生产承诺')}　${L('/forum/thread/5', '论坛相关讨论')}</p>
       </div>
     </div>
@@ -1742,7 +1742,7 @@ PAGES['/company/safety'] = {
           <tr><td>复查意见</td><td>通道已清理，同意复工</td></tr>
         </table>
         <p style="margin-top:10px;font-size:var(--fs-sm);line-height:1.9;color:#284a5e">附：整改照片两张（未附）。经办人：马国强。复查人签字：空白。</p>
-        <p style="font-size:var(--fs-sm);color:#5e6e7a">注：本回执填写于 2005 年 3 月 13 日，即事故发生后两日。回执上的“复查意见”为打印体，无签字。</p>
+        <p style="font-size:var(--fs-sm);color:#5e6e7a">附件目录：整改照片 2 张。<br>复查人：________________　复查日期：________________</p>
         <p style="margin-top:12px">${L('/company', '← 返回首页')}　${L('/archive/2005-03-11', '事故调查报告')}　${L('/archive/doc/A-17', '第 3 页')}</p>
       </div>
     </div>
@@ -2012,8 +2012,8 @@ HIDDEN['/company/pour-log'] = {
           <tr><td>01:30</td><td>补浇</td><td>C-034</td><td>东南角加厚 40 公分</td></tr>
           <tr><td>03:20</td><td>收面</td><td>—</td><td>无异常（后补）</td></tr>
         </table>
-        <p style="margin-top:10px;font-size:var(--fs-sm);line-height:1.9;color:#284a5e">记录人：马国强。${I('pour_log', '22:40 停机，23:10 重启')}。旁注：“22:40 停机原因：设备故障。”四个字“坑底有喊声”被划掉，划痕很深，纸背能摸到凹痕。</p>
-        <p style="font-size:var(--fs-sm);color:#5e6e7a">备注：本页为 2009 年 10 月集团办公室“整理档案”时转录，原件未提供。</p>
+        <p style="margin-top:10px;font-size:var(--fs-sm);line-height:1.9;color:#284a5e">记录人：马国强。${I('pour_log', '22:40 停机，23:10 重启')}。旁注：“22:40 停机原因：设备故障。”转录中“坑底有喊声”一项留有删线。</p>
+        <p style="font-size:var(--fs-sm);color:#5e6e7a">备注：本页为 2009 年 10 月集团办公室“整理档案”时转录，原件未提供。此处随报社工作站备份留存。</p>
         <p style="margin-top:12px">${L('/company', '← 返回首页')}　${L('/company/safety', '消防整改回执')}　${L('/archive/report-full', '事故报告全文')}　${L('/archive/personnel', '人员登记 B-10')}</p>
       </div>
     </div>
@@ -2656,7 +2656,7 @@ HIDDEN['/admin'] = {
     <div class="admin-box">
       <div class="scene-note">YUANCHUAN EVENING NEWS · CMS 2.0</div>
       <h2>值班编辑登录</h2>
-      <div class="admin-sub">上次登录：2009-11-07 23:58　IP：印刷间</div>
+      <div class="admin-sub">上次登录：2009-11-07 23:58　终端：印刷间工作机</div>
       <label for="admin-user">用户名</label>
       <input id="admin-user" type="text" autocomplete="off" placeholder="用户名">
       <label for="admin-pass">密码</label>
@@ -2894,11 +2894,31 @@ const lifeTime=(thread,index)=>{
   }
   return thread._times[index];
 };
-const lifeBlogTime=(date,index)=>{
-  const day=Date.UTC(+date.slice(0,4),+date.slice(5,7)-1,+date.slice(8,10),18,5);
-  const minutes=index===0?47:index*73+index*index*17;
-  return new Date(day+minutes*60000).toISOString().slice(0,16).replace('T',' ');
+// Explicit dates describe the conversation; replies may arrive on a later day.
+const BLOG_CLOCKS={
+ 1:['2009-04-12 12:18','2009-04-12 13:02','2009-04-12 18:23'],
+ 2:['2009-04-26 19:14','2009-04-27 10:06','2009-04-27 20:31'],
+ 3:['2009-05-06 21:08','2009-05-06 21:52','2009-05-07 08:07'],
+ 4:['2009-05-19 18:36','2009-05-20 09:44','2009-05-20 17:21'],
+ 5:['2009-06-03 23:12','2009-06-04 11:25'],
+ 6:['2009-06-15 20:07'],
+ 7:['2009-06-28 22:43','2009-06-29 08:56','2009-06-29 17:04'],
+ 8:['2009-07-12 21:18','2009-07-13 10:03','2009-07-13 13:41'],
+ 9:['2009-07-23 23:06','2009-07-24 09:27','2009-07-24 12:52'],
+ 10:['2009-08-02 15:21','2009-08-04 08:16'],
+ 11:['2009-08-17 18:02','2009-08-20 11:40'],
+ 12:['2009-08-30 16:37','2009-08-30 19:08','2009-08-31 10:13'],
+ 13:['2009-09-13 22:49','2009-09-14 08:45','2009-09-14 12:29'],
+ 14:['2009-09-22 20:16','2009-09-24 10:05'],
+ 15:['2009-10-04 17:32','2009-10-04 21:08','2009-10-05 13:46'],
+ 16:['2009-10-23 14:08','2009-10-23 19:11','2009-10-23 22:37'],
+ 17:['2009-11-03 21:26','2009-11-04 08:18','2009-11-04 09:52'],
+ 18:['2009-11-07 18:52','2009-11-07 19:14','2009-11-07 20:06','2009-11-07 21:18'],
+ 19:['2009-11-06 21:14','2009-11-06 22:20','2009-11-06 23:01','2009-11-07 08:12','2009-11-07 08:40']
 };
+for(const id of [5,10,11,14]) LIFE_BLOG.find(a=>a[0]===id)[5].splice(1);
+LIFE_BLOG.find(a=>a[0]===6)[5].splice(0);
+const lifeBlogTime=(entry,index)=>BLOG_CLOCKS[entry[0]][index+1];
 const lifeRows=ts=>ts.map(t=>`<tr><td><span class="life-folder ${t[6].length>=20?'v46-hot':t[6].length===0?'v46-cold':''}" aria-hidden="true">${t[6].length>=20?'▣':t[6].length===0?'□':'▤'}</span></td><td>${L(lifeThreadRoute(t),t[4])}</td><td>${lifeUserLink(t[3])}</td><td>${t[6].length}</td><td class="meta">${lifeTime(t,t[6].length)}<br>${lifeUserLink(t[6].at(-1)?.[0]||t[3])}</td></tr>`).join('');
 const lifeTable=rows=>`<table class="forum-table life-table"><thead><tr><th>状态</th><th>主题</th><th>作者</th><th>回复</th><th>最后发表</th></tr></thead><tbody>${rows}</tbody></table>`;
 const coreForumHome = PAGES['/forum'].render;
@@ -2943,7 +2963,7 @@ v46Diary(8)[4].push('书店二楼那个小凳子不让坐了，营业员大概�
 v46Diary(10)[4].push('阿琴你就别在评论里笑我啦，早知道叫你来做了。');
 v46Diary(16)[4]=['不该去楼下新开的理发店！！','剪得像初中生。','不发照片了……'];
 v46Diary(19)[5].push(['阿琴','那你早点洗脸，别睡过头。']);
-const BLOG_ITEMS=[...OLD_BLOG_ITEMS,...LIFE_BLOG.map(a=>[a[1],a[2],a[3],lifeBlogRoute(a)])].sort((a,b)=>b[0].localeCompare(a[0]));
+const BLOG_ITEMS=[...OLD_BLOG_ITEMS,...LIFE_BLOG.map(a=>[a[1],a[2],a[3],lifeBlogRoute(a)])].filter(a=>!['/blog/post/lastword','/blog/post/typo','/blog/post/typesetting','/blog/post/mother','/blog/post/march'].includes(a[3])).sort((a,b)=>b[0].localeCompare(a[0]));
 const blogMonths=[...new Set(BLOG_ITEMS.map(a=>a[0].slice(0,7)))];
 const blogCategories=[...new Set(BLOG_ITEMS.map(a=>a[1]))];
 const blogHead=()=>`<div class="blog-head life-blog-head"><div class="blog-title">夜班编辑室<small>随便记记，免得忘了。　　—— 林秋</small></div></div><div class="blog-nav life-blog-nav">${L('/blog','博客首页')}　${L('/blog/guestbook','留言本')}　${L('/portal','沅川晚报')}　${L('/forum','沅川论坛')}</div>`;
@@ -2960,17 +2980,21 @@ const OLD_BLOG_EXCERPTS = {
  '/blog/post/booklist':'旧书摊上淘到一本《沅川地方志》，书页已经泛黄，扉页还留着前主人的字。',
  '/blog/post/march':'三月十二又去了一次南桥站。带着旧伞站了一会儿，车没来，回来路上买了一碗热豆腐脑。'
 };
-const blogList=(items,s,label)=>`<div class="site site-blog"><div class="blog-wrap">${blogHead()}<main class="blog-main"><div class="life-blog-list"><h2>${label}</h2>${items.map(a=>{const entry=LIFE_BLOG.find(x=>lifeBlogRoute(x)===a[3]);return `<article class="blog-post"><h2>${L(a[3],a[2])}</h2><div class="post-meta">${a[0]}　|　${a[1]}</div>${entry?`<p>${entry[4][0]}</p>`:(OLD_BLOG_EXCERPTS[a[3]]?`<p>${OLD_BLOG_EXCERPTS[a[3]]}</p>`:'')}<div class="more">${L(a[3],'阅读全文')} ${entry?'　评论('+entry[5].length+')':''}</div></article>`}).join('')}</div>${label==='最新日志'?`<div class="life-blog-more">${L('/blog/page/2','下一页 →')}　${L('/blog/guestbook','留言本')}　${L('/blog/post/notebook','采访笔记')}${s.info.includes('thread_real')?'　'+L('/blog/post/0311','查看恢复备份中的未发布草稿'):''}</div>`:''}</main>${blogSidebar()}</div></div>`;
+const blogList=(items,s,label)=>`<div class="site site-blog"><div class="blog-wrap">${blogHead()}<main class="blog-main"><div class="life-blog-list"><h2>${label}</h2>${items.map(a=>{const entry=LIFE_BLOG.find(x=>lifeBlogRoute(x)===a[3]);return `<article class="blog-post"><h2>${L(a[3],a[2])}</h2><div class="post-meta">${a[0]}　|　${a[1]}</div>${entry?`<p>${entry[4][0]}</p>`:(OLD_BLOG_EXCERPTS[a[3]]?`<p>${OLD_BLOG_EXCERPTS[a[3]]}</p>`:'')}<div class="more">${L(a[3],'阅读全文')} ${entry?'　评论('+entry[5].length+')':''}</div></article>`}).join('')}</div>${label==='最新日志'?`<div class="life-blog-more">${L('/blog/page/2','下一页 →')}　${L('/blog/guestbook','留言本')}</div>`:''}</main>${blogSidebar()}</div></div>`;
 const BLOG_PAGE_SIZE=7;
 for(let i=0;i<Math.ceil(BLOG_ITEMS.length/BLOG_PAGE_SIZE);i++){
  const n=i+1, route=i?'/blog/page/'+n:'/blog';
  PAGES[route]={site:'blog',title:'夜班编辑室'+(i?' · 第 '+n+' 页':''),render:s=>blogList(BLOG_ITEMS.slice(i*BLOG_PAGE_SIZE,n*BLOG_PAGE_SIZE),s,i?'日志列表 · 第 '+n+' 页':'最新日志').replace('</main>',`<div class="forum-pager life-blog-pager">${Array.from({length:Math.ceil(BLOG_ITEMS.length/BLOG_PAGE_SIZE)},(_,j)=>j===i?`<span class="on">${n}</span>`:L(j?'/blog/page/'+(j+1):'/blog',j+1,'life-page-link')).join('')}</div></main>`)};
 }
+// Keep the old last-page permalink readable after draft entries leave the public list.
+if(!PAGES['/blog/page/5'])PAGES['/blog/page/5']={site:'blog',title:'早期日志 - 夜班编辑室',render:s=>blogList(BLOG_ITEMS.slice(-7),s,'早期日志')};
 blogMonths.forEach(m=>PAGES['/blog/month/'+m]={site:'blog',title:m+' 日志归档 - 夜班编辑室',render:s=>blogList(BLOG_ITEMS.filter(a=>a[0].startsWith(m)),s,m+' 日志归档')});
+// The original March archive URL remains available to older saves.
+if(!PAGES['/blog/month/2009-03'])PAGES['/blog/month/2009-03']={site:'blog',title:'2009年3月 - 夜班编辑室',render:s=>blogList([],s,'2009年3月 · 公开日志').replace('</h2>','</h2><p class="life-readonly">此月未保留公开日志，草稿另存于恢复端。</p>')};
 blogCategories.forEach((c,i)=>PAGES['/blog/category/'+i]={site:'blog',title:c+' - 夜班编辑室',render:s=>blogList(BLOG_ITEMS.filter(a=>a[1]===c),s,c)});
 LIFE_BLOG.forEach(a=>{
  const idx=BLOG_ITEMS.findIndex(x=>x[3]===lifeBlogRoute(a)),prev=BLOG_ITEMS[idx+1],next=BLOG_ITEMS[idx-1];
- PAGES[lifeBlogRoute(a)]={site:'blog',title:a[3]+' - 夜班编辑室',render:()=>`<div class="site site-blog"><div class="blog-wrap">${blogHead()}<main class="blog-main"><article class="blog-post"><h2>${a[3]}</h2><div class="post-meta">${a[1]}　|　${a[2]}</div>${a[4].map(p=>`<p>${p}</p>`).join('')}</article><div class="post-nav"><span>${prev?L(prev[3],'上一篇：'+prev[2]):'已是最早日志'}</span><span>${next?L(next[3],'下一篇：'+next[2]):'已是最新日志'}</span></div><div class="blog-comments"><h3>评论（${a[5].length}）</h3>${a[5].map((r,i)=>`<div class="comment"><div class="c-head"><b>${r[0]}</b><span>${lifeBlogTime(a[1],i)}</span></div><p>${r[1]}</p></div>`).join('')}<p class="life-readonly">历史存档，暂不接受新评论。</p></div></main>${blogSidebar()}</div></div>`};
+ PAGES[lifeBlogRoute(a)]={site:'blog',title:a[3]+' - 夜班编辑室',render:()=>`<div class="site site-blog"><div class="blog-wrap">${blogHead()}<main class="blog-main"><article class="blog-post"><h2>${a[3]}</h2><div class="post-meta">${BLOG_CLOCKS[a[0]][0]}　|　${a[2]}</div>${a[4].map(p=>`<p>${p}</p>`).join('')}</article><div class="post-nav"><span>${prev?L(prev[3],'上一篇：'+prev[2]):'已是最早日志'}</span><span>${next?L(next[3],'下一篇：'+next[2]):'已是最新日志'}</span></div><div class="blog-comments"><h3>评论（${a[5].length}）</h3>${a[5].map((r,i)=>`<div class="comment"><div class="c-head"><b>${r[0]}</b><span>${lifeBlogTime(a,i)}</span></div><p>${r[1]}</p></div>`).join('')}<p class="life-readonly">历史存档，暂不接受新评论。</p></div></main>${blogSidebar()}</div></div>`};
 });
 const oldGuest=PAGES['/blog/guestbook'].render;
 PAGES['/blog/guestbook'].render=s=>oldGuest(s).replace('<h2>留言本</h2>','<h2>留言本</h2><p class="life-readonly">以下为历史留言。部分留言来自11月8日恢复记录。</p>');
@@ -2990,7 +3014,7 @@ const CITY_NEWS = [
  ['2009-11-06','民生','人民路部分住户周二停水','因更换人民路东段供水阀门，10日上午八时至下午四时，新华书店至百货大楼一带水压将降低。施工结束后请先放净管内存水再使用。'],
  ['2009-11-06','文化','周末露天电影移至河东广场','文化馆原定在东门小广场放映的影片，因场地维修改至河东广场，晚七时开始。观众可自带小凳，遇雨另行通知。'],
  ['2009-11-06','体育','市职工足球联赛周日继续','本周日南桥联队与纺织厂队在机修厂球场交手。组委会要求各队提前半小时到场检录，观众请从北侧小门进入，不得骑车进入场内。'],
- ['2009-11-05','教育','一中举行秋季运动会','本周四上午，市一中秋季运动会开幕。高一、高二年级参加田径及接力比赛，部分学生家长在看台观看。因跑道维护，铅球项目改在校内西操场进行。11月6日网络编辑补记：校方补送了运动会现场照片，已收入本站图片栏；5日纸版仍为文字短讯。'],
+ ['2009-11-05','教育','一中举行秋季运动会','本周四上午，市一中秋季运动会开幕。高一、高二年级参加田径及接力比赛，部分学生家长在看台观看。因跑道维护，铅球项目改在校内西操场进行。'],
  ['2009-11-05','交通','6路公交河东市场站临时迁移','因河东市场门前铺设排水管，6路河东市场站向东移约百米，临时站牌已设。其他站点和运营时间不变，预计12日恢复原站。'],
  ['2009-11-04','民生','本周蔬菜供应充足','记者昨日在东门菜场了解到，大白菜每斤约六角，莲藕每斤约两元。市场管理人员介绍，近期叶菜进货较上月增加，价格较为平稳。'],
  ['2009-11-04','教育','市少年宫周末书画班补招','少儿毛笔、素描班各有少量空额，报名地点为少年宫二楼办公室。需携带一张一寸照片，原班学员不必重新报名。'],
@@ -3097,7 +3121,7 @@ const cityRecoveredThread=HIDDEN['/forum/recover?NQ-1107'].render;HIDDEN['/forum
 // Search metadata stays with actual document content; public indexes never enumerate hidden routes.
 const CITY_PUBLIC_SEARCH = {
  portal:r=>r.startsWith('/portal/')&&!/\/channel\/|\/edition\/|\/aftermath|\/news\/3|\/news\/4/.test(r),
- forum:r=>/^\/forum\/(topic|thread)\//.test(r),blog:r=>r.startsWith('/blog/post/'),
+ forum:r=>/^\/forum\/(topic|thread)\//.test(r),blog:r=>r.startsWith('/blog/post/')&&!['/blog/post/lastword','/blog/post/typo','/blog/post/typesetting','/blog/post/mother','/blog/post/march','/blog/post/notebook'].includes(r),
  bus:r=>/^\/bus\/(line|notice)\//.test(r)||['/bus/fare','/bus/lost','/bus/notice-2005','/bus/complaint'].includes(r),
  company:r=>r.startsWith('/company/')&&!/\/catalog\/|\/legacy|\/gallery/.test(r),archive:r=>/^\/archive\/catalog\/C-/.test(r)
 };

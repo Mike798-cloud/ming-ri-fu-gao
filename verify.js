@@ -5,9 +5,11 @@ const data = fs.readFileSync(path.join(root, 'js/data.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const app = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'css/style.css'), 'utf8');
-const ctx = { console };
+const period=fs.readFileSync(path.join(root,'js/period.js'),'utf8');
+const periodCss=fs.readFileSync(path.join(root,'css/period.css'),'utf8');
+const ctx = { console, document:{addEventListener(){}} };
 vm.createContext(ctx);
-vm.runInContext(data + ';globalThis.__D={PAGES,HIDDEN,INFO_LABELS,INFO_SOURCES,LIFE_THREADS,LIFE_BLOG,CITY_NEWS,CITY_COMPANY,CITY_ARCHIVE,LIFE_PROFILES,lifeTime,HORROR_EVENTS,CITY_PUBLIC_SEARCH};', ctx);
+vm.runInContext(data + period + ';globalThis.__D={PAGES,HIDDEN,INFO_LABELS,INFO_SOURCES,LIFE_THREADS,LIFE_BLOG,CITY_NEWS,CITY_COMPANY,CITY_ARCHIVE,LIFE_PROFILES,lifeTime,HORROR_EVENTS,CITY_PUBLIC_SEARCH,PERIOD_SOURCES,BLOG_CLOCKS};', ctx);
 const { PAGES, HIDDEN, INFO_LABELS, INFO_SOURCES, LIFE_THREADS, LIFE_BLOG, CITY_NEWS, CITY_COMPANY, CITY_ARCHIVE, LIFE_PROFILES, lifeTime } = ctx.__D;
 const pages = { ...PAGES, ...HIDDEN };
 const routes = Object.keys(pages);
@@ -35,7 +37,7 @@ const inlineF = (data.match(/font-size:\s*\d+px/g) || []).length;
 const imgs = [...data.matchAll(/assets\/([\w.-]+\.jpg)/g)].map(m => m[1]);
 const uniq = [...new Set(imgs)];
 const missing = uniq.filter(f => !fs.existsSync(path.join(root, 'assets', f)));
-const allAssetRefs=[...new Set([...((html+data+app+css).matchAll(/assets\/([\w./-]+\.(?:webp|png|jpg|jpeg|svg))/g))].map(m=>m[1]))];
+const allAssetRefs=[...new Set([...((html+data+app+css+period+periodCss).matchAll(/assets\/([\w./-]+\.(?:webp|png|jpg|jpeg|svg))/g))].map(m=>m[1]))];
 const missingAllAssets=allAssetRefs.filter(f=>!fs.existsSync(path.join(root,'assets',f)) && !(f==='support-qr.png' && !html.includes('mingri-support-enabled')));
 const counts = {};
 imgs.forEach(f => { counts[f] = (counts[f] || 0) + 1; });
@@ -78,7 +80,7 @@ if (!app.includes('state.flags.honeypot = false;')) logicErrors.push('editor log
 if ((data + app).includes('赵敏改称“赵某”') || (data + app).includes('赵敏写作“赵某”')) logicErrors.push('witness public copy exposes real name');
 if (!data.includes('家属改称“赵某”') || !app.includes('家属写作“赵某”')) logicErrors.push('witness anonymized copy missing');
 if (!PAGES['/portal/archive'].title.includes('2005-03-12')) logicErrors.push('old edition date regressed');
-if (!html.includes('start-version\">v4.51</span>')) logicErrors.push('visible version label not updated');
+if (!html.includes('start-version\">v4.52</span>')) logicErrors.push('visible version label not updated');
 if (!app.includes("let reviewTab='compare'") || !app.includes("reviewTab='compare';reviewItemId=''")) logicErrors.push('free material comparison not the default');
 if (!css.includes('forum_badge.svg') || /\.site-frame-forum \.forum-head[^{}]*\{[^{}]*city_river_mast\.webp/.test(css)) logicErrors.push('forum masthead still shares portal panorama');
 if (!html.includes('id=\"browser-menubar\"') || !html.includes('id=\"browser-tools-menu\"')) logicErrors.push('classic browser menu or Tools menu missing');
@@ -236,6 +238,22 @@ console.log('inline max-width', inlineW, '| inline font px', inlineF);
 console.log('images', uniq.length, '| missing', missing.length, '| all referenced assets',allAssetRefs.length,'| missing assets',missingAllAssets.length, '| links', new Set(links).size, '| missing links', missingLinks.length);
 console.log('records', allInfo.length, '| acquisition missing', missingAcquisition.length, '| source errors', missingSources.length + badSources.length);
 console.log('multi-source targets', Object.keys(sourceTargets).length, '| insufficient', insufficientSources.length ? insufficientSources.join(', ') : 'none');
+// V4.52: origin, public diary filtering and conversation chronology.
+for(const route of Object.keys(ctx.__D.PERIOD_SOURCES))if(!pages[route])worldErrors.push('unknown recovered document '+route);
+for(const route of ['/blog/post/lastword','/blog/post/typo','/blog/post/typesetting','/blog/post/mother','/blog/post/march','/blog/post/notebook']){
+ if(CITY_PUBLIC_SEARCH.blog(route))worldErrors.push('unpublished material in public blog search '+route);
+ if(PAGES['/blog'].render(states[0]).includes('data-route="'+route+'"'))worldErrors.push('draft leaked into public diary list '+route);
+}
+for(const entry of LIFE_BLOG){
+ const clock=ctx.__D.BLOG_CLOCKS[entry[0]];
+ if(!clock||clock.length!==entry[5].length+1)worldErrors.push('blog clock/comment count mismatch '+entry[0]);
+ if(clock&&clock.some((date,i)=>date>'2009-11-07 23:59'||(i&&date<clock[i-1])))worldErrors.push('blog conversation time reversed '+entry[0]);
+}
+const postTimes=[...PAGES['/forum/thread/1'].render(states[0]).matchAll(/<span>(2009-11-07 \d{2}:\d{2})<\/span>/g)].map(m=>m[1]);
+if(postTimes.some((date,i)=>i&&date<postTimes[i-1]))worldErrors.push('main thread floor time reversed');
+if(!PAGES['/blog/page/5'])worldErrors.push('old blog page permalink lost');
+if(!html.includes('js/period.js')||!html.includes('css/period.css'))worldErrors.push('period assets not referenced');
+console.log('V4.52 source/readability checks',Object.keys(ctx.__D.PERIOD_SOURCES).length,'recovered documents');
 console.log('search results', searchLinks.length, '| outside newspaper', searchScopeErrors.length);
 console.log('site frames', sites.length - missingFrames.length + '/' + sites.length, '| removed UI found', removedUi);
 console.log('content/logic regressions', bannedFound.length + logicErrors.length);

@@ -1137,7 +1137,7 @@
   // Voluntary support, deliberately independent of investigation saves and endings.
   const SUPPORT_KEYS={prompt:'mingri_support_prompted_v1',paid:'mingri_support_ack_v1'};
   const supportMemory=new Set();
-  let supportActiveSeconds=0, supportLastTick=Date.now(), supportLastAction=0, supportWindowUntil=0;
+  let supportActiveSeconds=0, supportLastTick=Date.now(), supportLastAction=0, supportWindowUntil=0, supportNavigationUntil=0;
   function supportRead(key){
     if(supportMemory.has(key))return true;
     for(const kind of ['localStorage','sessionStorage']){try{if(window[kind].getItem(key))return true;}catch(e){}}
@@ -1436,7 +1436,7 @@
     }
     if(siteKey === 'forum') {
       // Each chosen member keeps the same photo across replies and profile pages.
-      const avatars={0:'avatar_cat',2:'avatar_sky',3:'avatar_dog',5:'avatar_blackcat',8:'avatar_flower',10:'avatar_sunset',12:'avatar_guitar',16:'avatar_coffee',19:'avatar_lotus'};
+      const avatars={0:'avatar_cat',2:'avatar_sky',3:'avatar_dog',4:'avatar_sunset',5:'avatar_blackcat',8:'avatar_flower',10:'avatar_sunset',12:'avatar_guitar',16:'avatar_coffee',19:'avatar_lotus'};
       $$('img[src*="member-"]',site).forEach(el=>{
         const match=el.getAttribute('src')?.match(/member-(\d+)\.svg/);
         if(match&&avatars[Number(match[1])])el.src=`assets/life2009/${avatars[Number(match[1])]}.webp`;
@@ -1502,11 +1502,12 @@
     applyPortalExtras(tpl, route);
     applyBlogExtras(tpl, route);
     if (page.site === 'company' && route !== '/company') applyCompanyCrumb(tpl, page);
-    applySiteFacts(tpl, page.site, route);
+    // Business navigation is added by page type, never by a text-length threshold.
     applyEraDetails(tpl, route, page.site);
     applySiteFrame(tpl, page.site);
     applyV49(tpl, route, page.site);
     applyV49B(tpl, route, page.site);
+    applyPeriodDetail(tpl, route, page, state);
     const nav=$('.portal-nav,.forum-nav,.life-blog-nav,.bus-nav,.company-nav,.archive-nav',tpl);
     if(nav){nav.classList.add('v415-site-nav');nav.insertAdjacentHTML('beforebegin','<button type="button" class="v415-nav-toggle" aria-expanded="false">本站栏目 <span aria-hidden="true">▾</span></button>');}
     ensureH1(tpl, page.title);
@@ -1615,35 +1616,6 @@
     frame.setAttribute('data-frame-site', siteKey);
     while (siteEl.firstChild) frame.appendChild(siteEl.firstChild);
     siteEl.appendChild(frame);
-  }
-
-  function applySiteFacts(root, siteKey, route) {
-    if (siteKey !== 'company' && siteKey !== 'archive') return;
-    if (route === '/company' || route === '/archive' || route === '/archive/reading-room' || /\/(catalog|item)\//.test(route) || route==='/archive/catalog') return;
-    const siteEl = $('.site', root);
-    if (!siteEl || siteEl.matches('.site-last,.site-404,.site-403')) return;
-    if ($('.site-facts', siteEl)) return;
-    if (siteEl.textContent.replace(/\s+/g, '').length >= 900) return;
-    const host = $('.company-body, .archive-body', siteEl);
-    if (!host) return;
-    const facts = document.createElement('div');
-    facts.className = 'site-facts' + (siteKey === 'company' ? ' site-facts-company' : '');
-    if (siteKey === 'company') {
-      facts.innerHTML = '<div><b>集团简介</b><p>南桥建设集团成立于 1998 年，承担南桥片区旧城改造与安置房建设，累计完成建筑面积 42 万平方米。</p></div>' +
-        '<div><b>联系方式</b><p>地址：南桥路 1 号<br>电话：0823-88110311<br>传真：0823-88110312</p></div>' +
-        '<div><b>集团快讯</b><p>2009-11　南桥花园一期进入交付准备<br>2009-10　获评“优秀城市建设者”<br>2009-06　安全生产月活动结束</p></div>' +
-        '<div><b>在建项目</b><p>南桥花园一期 3 号楼<br>南桥花园二期土方工程<br>南桥站配套道路</p></div>' +
-        '<div><b>荣誉资质</b><p>市优秀城市建设者（2009）<br>市文明单位（2007—2008）<br>安全生产先进单位（2006）</p></div>' +
-        '<div><b>相关资料</b><p>' + navLink('/company/projects', '项目展示') + navLink('/company/news', '集团新闻') + navLink('/company/bid', '招标公告') + '</p></div>';
-    } else {
-      facts.innerHTML = '<div><b>利用规定</b><p>查阅未开放档案须持单位介绍信及本人身份证，复印按页收费，不得拍摄原件。</p></div>' +
-        '<div><b>馆藏统计</b><p>全宗 37 个，案卷 12,480 卷，照片档案 2,310 张，现行文件 860 件。</p></div>' +
-        '<div><b>相关全宗</b><p>' + navLink('/archive/catalog', '开放馆藏目录') + navLink('/archive/reading-room', '阅览须知') + navLink('/archive', '检索首页') + '</p></div>';
-    }
-    const ps = Array.from(host.querySelectorAll(':scope > p'));
-    const tail = ps.reverse().find(p => p.querySelector('a'));
-    if (tail) host.insertBefore(facts, tail);
-    else host.appendChild(facts);
   }
 
   // V4.25: in-game recovery-client interruption, never a browser/system popup.
@@ -1865,6 +1837,7 @@
   function renderRoute(route, fromHash) {
     stopHorror(false);
     const r = normalizeRoute(route);
+    if(currentRendered!==r)supportNavigationUntil=Date.now()+300;
     ensureTabs();
     const viewport = $('#viewport');
     if (!viewport) return;
@@ -1927,7 +1900,7 @@
     const caption = $('#browser-caption-title'); if(caption)caption.textContent=String(page.title).split(' - ')[0];
     if(currentRendered!==r){
       supportWindowUntil=0;
-      if(accessible&&supportActiveSeconds>=65&&state.info.length>=2&&state.info.some(id=>['thread_real','date_real','victim_name','page3','pattern'].includes(id))&&state.seenRoutes.length>=5&&/^\/(portal|forum|blog|bus|company|archive)$/.test(r))supportWindowUntil=Date.now()+4500;
+      if(accessible&&supportActiveSeconds>=65&&state.info.length>=2&&state.info.some(id=>['thread_real','date_real','victim_name','page3','pattern'].includes(id))&&state.seenRoutes.length>=5&&/^\/(portal|forum|blog|bus|company|archive)$/.test(r)){const settledAt=Date.now();supportLastAction=settledAt;supportWindowUntil=settledAt+4500;}
     }
     currentRendered = r;
     window.__mingri_route_site = page.site || routeSite(r);
@@ -2179,7 +2152,7 @@
     links = links.slice(0, 3);
     const extra = document.createElement('div');
     extra.className = 'article-extra';
-    extra.innerHTML = '<div class="article-editor">责任编辑：林秋　版式：夜班　校对：郑维</div>' +
+    extra.innerHTML = '<div class="article-editor">沅川晚报网络版</div>' +
       '<div class="article-related"><b>相关阅读</b><ul>' +
       links.map(x => '<li>' + navLink(x[0], x[1]) + '</li>').join('') + '</ul></div>' +
       '<div class="article-tools"><a href="#" class="navlink js-print">打印本页</a><span>·</span>' +
@@ -2885,9 +2858,11 @@
     if (aboutBtn) aboutBtn.addEventListener('click', showAbout);
     $('#btn-start-support')?.addEventListener('click',showSupport);
     $('#btn-game-support')?.addEventListener('click',showSupport);
-    document.addEventListener('pointerdown',()=>{supportLastAction=Date.now();},true);
-    document.addEventListener('keydown',()=>{supportLastAction=Date.now();},true);
-    document.addEventListener('scroll',()=>{supportLastAction=Date.now();},true);
+    document.addEventListener('pointerdown',()=>{supportLastAction=Date.now();supportWindowUntil=0;},true);
+    document.addEventListener('keydown',()=>{supportLastAction=Date.now();supportWindowUntil=0;},true);
+    // Restoring the viewport may emit a scroll after navigation; real input still cancels immediately.
+    document.addEventListener('wheel',()=>{supportLastAction=Date.now();supportWindowUntil=0;},{capture:true,passive:true});
+    document.addEventListener('scroll',()=>{if(Date.now()>supportNavigationUntil){supportLastAction=Date.now();supportWindowUntil=0;}},true);
     setInterval(maybeSupportTick,1000);
     const oldBtn = $('#btn-oldpaper');
     $('#btn-game-menu')?.addEventListener('click',()=>{const wrap=openModal(`<button class="modal-close" aria-label="关闭">×</button><h2>工作站</h2><p>${storageFailed?'当前浏览器无法保存进度，关闭或刷新可能丢失调查记录。':'当前调查已保存在本机。刷新只重新读取页面，不会清除调查。'}</p><div class="modal-actions"><button class="mbtn" id="game-settings">设置</button><button class="mbtn" id="game-title">回到标题</button><button class="mbtn" id="game-reset">重置进度</button></div>`);$('#game-settings',wrap).onclick=showSettings;$('#game-reset',wrap).onclick=()=>confirmReset();$('#game-title',wrap).onclick=()=>{screenGeneration++;$('#loading')?.classList.add('hidden');closeModal();closeDrawer();rememberScroll();save();$('#game').classList.add('hidden');$('#start-screen').classList.remove('hidden');refreshStart();};});
