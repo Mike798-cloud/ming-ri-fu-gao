@@ -1179,18 +1179,18 @@
   function showWarning(onConfirm) {
     const wrap = openModal(`
       <button class="modal-close" aria-label="关闭">×</button>
-      <div class="modal-kicker">CONTENT WARNING</div>
-      <h2>内容警告</h2>
-      <p>本作涉及失踪、谋杀、火灾、工伤死亡、权力包庇与媒体失声。含令人不安的遗像、暗红渗墨图像及虚构威胁文字，可能引起不适。</p>
+      <div class="modal-kicker">游玩前请阅读</div>
+      <h2>内容提示</h2>
+      <p>故事涉及失踪、死亡、火灾与工伤，部分页面会出现遗像、暗红色图像及模拟威胁文字。如果不喜欢这类演出，可以在下方关闭，不影响线索获取。</p>
       <ul class="warning-list">
         <li>建议 16 岁以上游玩。</li>
-        <li>含模拟系统错误、密集弹窗和威胁文字，无真实系统操作。可随时按 Esc 或点击“结束演出”。</li>
+        <li>异常弹窗和系统错误都是游戏演出，不会操作你的设备。可按 Esc 或点击“结束演出”退出。</li>
         <li>所有人物、机构、地点与事件均为虚构。</li>
       </ul>
       <label class="v424-warning-choice"><input type="checkbox" id="warning-horror" ${!state.settings.horrorConfigured||state.settings.horrorImages?'checked':''}> 显示惊悚图像（取消后以文字替代）</label>
       <label class="v424-warning-choice"><input type="checkbox" id="warning-horror-motion" ${state.settings.horrorMotion?'checked':''}> 播放惊悚动态演出（关闭后直接显示文字记录）</label>
       <div class="modal-actions">
-        <button class="mbtn primary" id="warning-ok">我已知晓</button>
+        <button class="mbtn primary" id="warning-ok">继续</button>
         <button class="mbtn ghost" id="warning-cancel">返回</button>
       </div>
     `);
@@ -1203,14 +1203,14 @@
   function showAbout() {
     openModal(`
       <button class="modal-close" aria-label="关闭">×</button>
-      <div class="modal-kicker">ABOUT</div>
-      <h2>关于《明日讣告》</h2>
-      <p>2026 年，你买下一家旧晚报的域名。网站恢复上线，最后一版停在“待签”。</p>
+      <div class="modal-kicker">abc studio</div>
+      <h2>游玩须知</h2>
+      <p>2026年，你买下了沅川晚报废弃的网站域名，恢复了一份旧备份。</p>
       <p>原总编辑当天还在接受采访，恢复端却出现了拟于明日刊发的讣告。通过公开网页、归档资料与后台清样核对被改动的记录，最后由你决定如何处理待签清样。</p><p>本作含虚构惊悚图像和威胁文字；所有异常均发生于游戏内部。可在设置关闭惊悚图像。</p>
       <h3>操作</h3>
-      <p>浏览页面中的链接、署名、日期与编号。部分栏目需要凭已知信息检索；站内搜索、论坛主题恢复与 CMS 登录均可使用。</p>
+      <p>像平时上网一样浏览链接，留意署名、日期和编号。有些资料需要通过站内搜索或后台登录才能找到。</p>
       <h3>制作</h3>
-      <p>纯静态网页；无后端、无账号、无数据收集。所有机构、人物、地点与事件均为虚构。图片为虚构场景及人物的生成式插图，并非真实新闻照片。</p>
+      <p>游戏不需要注册，调查记录仅保存在本机浏览器。故事中的机构、人物、地点与事件均为虚构，图片为生成式插图，并非真实新闻照片。</p>
       <div class="modal-actions"><button class="mbtn" id="about-close">关闭</button></div>
     `);
     const b = $('#about-close');
@@ -2768,31 +2768,27 @@
 
    
   function refreshStart() {
-    const cont = $('#btn-continue');
-    const start = $('#btn-start');
-    const endEl = $('#start-ending');
-    const oldBtn = $('#btn-oldpaper');
-    const sub = $('.start-sub');
-    if (cont) {cont.disabled = !hasSave();cont.textContent=state.ending?'浏览后续存档':'继续游戏';}
-    if (start) start.textContent = state.ending ? '重新开始' : hasSave() ? '新游戏' : '开始游戏';
-    if (oldBtn) oldBtn.classList.toggle('hidden', !state.ending);
+    const cont = $('#btn-continue'), start = $('#btn-start'), endEl = $('#start-ending');
+    const oldBtn = $('#btn-oldpaper'), sub = $('.start-sub'), status = $('#start-save-status');
+    const saved = hasSave(), ended = !!(state.ending && ENDINGS[state.ending]);
+    const label = (btn, value) => { const node = $('.start-btn-label',btn); if(node) node.textContent=value; };
+    if (cont) {cont.disabled = !saved;cont.classList.toggle('hidden',!saved);cont.classList.toggle('primary',saved);label(cont,ended?'查看后续存档':'继续调查');}
+    if (start) {start.classList.toggle('primary',!saved);label(start,saved?'重新开始':'开始调查');}
+    if (oldBtn) oldBtn.classList.toggle('hidden', !ended);
+    if (status) status.textContent=storageFailed?'本机存档不可用，关闭网页可能丢失进度。':ended?'本次调查已经结束':saved?'检测到本机调查记录':'尚无本机调查记录';
     if (sub) {
-      if (!sub.dataset.base) sub.dataset.base = sub.innerHTML;
+      if (!sub.dataset.base) sub.dataset.base = sub.textContent;
       const subs = {
-        complicity: '网站还在运行。<br>明天的讣告上，是你的名字。',
-        truth: '最后一版印出来了。<br>网站当晚关停。',
-        witness: '证人保护版已签发。<br>公开文本隐去了证人身份。',
-        silence: '最后一版没有印出来。<br>网站已下线。'
+        complicity: '网站还在运行。明天的讣告上，是你的名字。',
+        truth: '最后一版已经刊发，网站随后关停。',
+        witness: '证人保护版已经签发，公开稿中隐去了证人身份。',
+        silence: '最后一版没有印出来，网站已下线。'
       };
-      sub.innerHTML = (state.ending && subs[state.ending]) || sub.dataset.base;
+      sub.textContent = (ended && subs[state.ending]) || sub.dataset.base;
     }
     if (endEl) {
-      if (state.ending && ENDINGS[state.ending]) {
-        endEl.classList.remove('hidden');
-        endEl.innerHTML = `已通关：<b>${escapeHtml(ENDINGS[state.ending].title)}</b>　·　${state.ending === 'truth' ? '原稿已签发。' : state.ending === 'witness' ? '证人身份已隐去，三案重启核查。' : state.ending === 'silence' ? '最后一版没有印出来。' : '删改版已签发。'}`;
-      } else {
-        endEl.classList.add('hidden');
-      }
+      endEl.classList.toggle('hidden',!ended);
+      endEl.textContent=ended?`已完成：${ENDINGS[state.ending].title}`:'';
     }
   }
 
@@ -2833,11 +2829,14 @@
     refreshStatus();
     const loading = $('#loading');
     if (loading) {
+      loading.classList.add('start-loading');
+      $('#loading-text').textContent='正在读取网站备份…';
       loading.classList.remove('hidden');
       const generation=++screenGeneration;
       setTimeout(() => {
         if(generation!==screenGeneration)return;
         loading.classList.add('hidden');
+        loading.classList.remove('start-loading');
         const raw = location.hash ? parseHash() : (state.route || '/portal');
         navigate(raw);
       }, state.settings.motion && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 1200 : 80);
@@ -2870,7 +2869,7 @@
     const setBtn = $('#btn-settings');
     const aboutBtn = $('#btn-about');
     if (startBtn) startBtn.addEventListener('click', () => {
-      if(hasSave()) {confirmReset(()=>showWarning(startGame));return;}
+      if(hasSave()) {showWarning(()=>confirmReset(startGame));return;}
       showWarning(startGame);
     });
     if (contBtn) contBtn.addEventListener('click', () => { if(state.ending)openEpilogue();else if (hasSave()) startGame(); });
@@ -2898,6 +2897,8 @@
       sfx('click');
       const loading = $('#loading');
       if (loading) {
+        loading.classList.remove('start-loading');
+        $('#loading-text').textContent='正在重新读取页面…';
         loading.classList.remove('hidden');
         const generation=screenGeneration;
         setTimeout(() => {

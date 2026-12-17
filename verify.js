@@ -78,7 +78,7 @@ if (!app.includes('state.flags.honeypot = false;')) logicErrors.push('editor log
 if ((data + app).includes('赵敏改称“赵某”') || (data + app).includes('赵敏写作“赵某”')) logicErrors.push('witness public copy exposes real name');
 if (!data.includes('家属改称“赵某”') || !app.includes('家属写作“赵某”')) logicErrors.push('witness anonymized copy missing');
 if (!PAGES['/portal/archive'].title.includes('2005-03-12')) logicErrors.push('old edition date regressed');
-if (!html.includes('start-version\">v4.48</div>')) logicErrors.push('visible version label not updated');
+if (!html.includes('start-version\">v4.50</span>')) logicErrors.push('visible version label not updated');
 if (!app.includes("let reviewTab='compare'") || !app.includes("reviewTab='compare';reviewItemId=''")) logicErrors.push('free material comparison not the default');
 if (!css.includes('forum_badge.svg') || /\.site-frame-forum \.forum-head[^{}]*\{[^{}]*city_river_mast\.webp/.test(css)) logicErrors.push('forum masthead still shares portal panorama');
 if (!html.includes('id=\"browser-menubar\"') || !html.includes('id=\"browser-tools-menu\"')) logicErrors.push('classic browser menu or Tools menu missing');

@@ -14,26 +14,41 @@
 <div id="scanlines" aria-hidden="true"></div>
 
 
-<section id="start-screen" aria-label="启动页">
-  <div class="start-bg"></div>
-  <div class="start-shade"></div>
+<section id="start-screen" aria-label="明日讣告 · 游戏入口">
+  <div class="start-bg" aria-hidden="true"></div>
   <div class="start-panel">
-    <div class="start-kicker">沅川晚报 · 最后一版 · 2009—2026</div>
-    <h1 class="start-title">明日讣告</h1>
-    <div class="start-en">TOMORROW'S OBITUARY</div>
-    <p class="start-sub">十七年前，值班编辑死在印刷间。<br>十七年后，原总编辑白天还在接受采访。<br>深夜，他的讣告已经排好了。</p>
-    <nav class="start-menu" aria-label="主菜单">
-      <button id="btn-start" class="start-btn primary">开始游戏</button>
-      <button id="btn-continue" class="start-btn" disabled>继续游戏</button>
-      <button id="btn-oldpaper" class="start-btn hidden">回看结局</button>
-      <button id="btn-settings" class="start-btn">设置</button>
-      <button id="btn-about" class="start-btn">关于 / 内容警告</button>
-      <button id="btn-start-support" class="start-btn v449-start-support" type="button">♡ 支持作者（自愿）</button>
-    </nav>
-    <div class="start-foot">可静音游玩 · 无时间限制 · 进度自动保存</div>
-    <div id="start-ending" class="start-ending hidden"></div>
+    <header class="start-mast">
+      <div class="start-mastline"><span>沅川晚报　网站存档</span><span>恢复日期：2026.11.07</span></div>
+      <div class="start-heading">
+        <div><h1 class="start-title">明日讣告</h1><p class="start-en" lang="en">Tomorrow’s Obituary</p></div>
+        <div class="start-issue" aria-hidden="true"><span>沅川晚报</span><b>第八版</b><span>停刊前夜</span></div>
+      </div>
+    </header>
+    <div class="start-columns">
+      <article class="start-story">
+        <h2 class="start-section-title">关于这份存档</h2>
+        <p class="start-sub">2009年11月7日，一名夜班编辑死在印刷间，沅川晚报次日停刊。十七年后，你恢复了旧网站，却在后台看见原总编辑的讣告。几个小时前，他还在接受采访。</p>
+        <figure class="start-photo"><img src="assets/newsroom_desk_2009.jpg" alt="旧报社夜班工作台上的电脑与报纸"><figcaption>资料图：报社夜班工作台</figcaption></figure>
+      </article>
+      <div class="start-access">
+        <h2 class="start-section-title">进入网站</h2>
+        <p id="start-save-status" class="start-save-status" role="status">尚无本机调查记录</p>
+        <nav class="start-menu" aria-label="游戏入口">
+          <button id="btn-continue" class="start-btn hidden" type="button"><span class="start-btn-label">继续调查</span><span aria-hidden="true">›</span></button>
+          <button id="btn-start" class="start-btn primary" type="button"><span class="start-btn-label">开始调查</span><span aria-hidden="true">›</span></button>
+          <button id="btn-oldpaper" class="start-btn hidden" type="button"><span class="start-btn-label">回看结局</span><span aria-hidden="true">›</span></button>
+        </nav>
+        <div id="start-ending" class="start-ending hidden"></div>
+        <div class="start-tools" aria-label="其他选项">
+          <button id="btn-settings" type="button">游戏设置</button>
+          <button id="btn-about" type="button">游玩须知</button>
+          <button id="btn-start-support" type="button">支持作者</button>
+        </div>
+        <p class="start-note">含惊悚内容，建议16岁以上游玩。可关闭惊悚图像与动态演出，不影响推理。</p>
+      </div>
+    </div>
+    <footer class="start-foot"><span>进度保存在本机浏览器</span><span>abc studio <span class="start-version">v4.50</span></span></footer>
   </div>
-  <div class="start-version">v4.49</div>
 </section>
 
 
@@ -104,9 +119,9 @@
   <div id="loading" class="loading hidden">
     <div class="loading-box">
       <div class="loading-title">沅川晚报</div>
-      <div class="loading-text" id="loading-text">正在连接 www.yuancheng-evening.com …</div>
+      <div class="loading-text" id="loading-text" role="status">正在读取网站备份…</div>
       <div class="loading-bar"><i></i></div>
-      <div class="loading-small">正在恢复 2009 年 11 月 7 日备份</div>
+      <div class="loading-small">www.yuancheng-evening.com</div>
     </div>
   </div>
 </div>
