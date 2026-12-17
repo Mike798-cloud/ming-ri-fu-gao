@@ -70,6 +70,13 @@ function applyPeriodDetail(root, route, page, state) {
    const tree=q('.archive-tree>b',contents);if(tree)tree.textContent='原卷宗索引';
   }
   const wrapper=create('section','site site-recovery period-recovered',`<header class="period-source-head"><div><span>本地恢复工作站 / 2026</span><b>${kind}</b></div><nav aria-label="恢复资料导航">${link('/archive/recovered','工作资料')}${link('/'+page.site,'原站首页')}${link('/portal','晚报首页')}</nav></header><div class="period-source-title"><small>${kind}</small><h1>${title}</h1><p>${note}</p>${stamp?`<span>${stamp}</span>`:''}</div>`);
+  const family=route.startsWith('/blog/')?'blog':/pour-log|staff|personnel|ledger|dispatch|driver-notice/.test(route)?'ledger':/feature|letters|meeting|audio/.test(route)?'article':'record';
+  wrapper.classList.add('period-source-'+family);
+  if(family==='blog'){
+   const toolbar=create('div','period-draft-toolbar','<b>夜班编辑室</b><span>草稿箱 / 未发布</span>');wrapper.querySelector('.period-source-title').before(toolbar);
+   all('.blog-comments h3',contents).forEach(h=>h.textContent='工作站附存留言');
+  }
+  if(family==='ledger')contents.prepend(create('div','period-ledger-toolbar','表格查看　|　只读副本　|　日期与编号按原表保留'));
   contents.className='period-source-body';wrapper.append(contents);
   wrapTables(contents);
   wrapper.append(create('footer','period-source-foot',`本地副本 · 保留原文与缺损　${link('/archive/recovered','返回资料目录')}`));
@@ -89,6 +96,8 @@ function applyPeriodDetail(root, route, page, state) {
   const mark=q('.period-edition-mark');if(mark){mark.href='#';mark.dataset.route='/portal/edition/1107';mark.setAttribute('aria-label','查看第八版清样');}
   const news=q('.v49-topnews');
   if(news){const photo=q('.v49-picture .v49-photo');if(photo){const el=photo.cloneNode(true);el.className='period-lead-photo';news.querySelector('p')?.before(el);photo.remove();}}
+  const headline=q('.v49-topnews');
+  if(headline){const original=document.createElement('div');original.innerHTML=PAGES['/portal/news'].render(state);const ps=all('p',original).filter(p=>p.textContent.startsWith('本报讯')||p.textContent.startsWith('在签约现场')).slice(0,2);const old=q('p',headline);if(old&&ps.length){old.replaceChildren();ps.forEach(p=>{const span=document.createElement('span');span.className='period-lead-paragraph';span.textContent=p.textContent;old.append(span);});}}
   const right=q('.v49-portal-grid>aside:last-child');
   if(right){const old=create('section','period-old-editions',`<h3>旧刊浏览 <small>${link('/portal/archive','更多 »')}</small></h3><div>${[['/portal/edition/1107','11月7日 · 清样'],['/portal/archive','2005年3月12日']].map(([r,t])=>link(r,`<span class="period-paper-mini" aria-hidden="true"><b>沅川晚报</b><i></i><i></i><i></i></span><span>${t}</span>`)).join('')}</div>`);right.append(old);}
  }
@@ -103,7 +112,7 @@ function applyPeriodDetail(root, route, page, state) {
     const head=q('.forum-head');
     if(head){head.innerHTML=`<div class="forum-logo">沅川论坛<small>BBS.YUANCHENG.CN · 沅川人的网上家园</small></div><div class="forum-user">游客，您好！<br>${link('/forum','返回论坛首页')}</div>`;}
     const host=posts[0].parentElement;host.classList.add('period-thread-host');host.style.maxWidth='none';host.style.margin='8px 10px';
-    host.prepend(create('div','period-topic-heading',`<div>${link('/forum','沅川论坛')} › 南桥站</div><h2>${title}</h2><span>本页留存 ${posts.length} 楼 · 历史帖子</span>`));
+    host.prepend(create('div','period-topic-heading',`<div>${link('/forum','沅川论坛')} › 南桥站</div><h2>${title}</h2><span>回复：${Math.max(0,posts.length-1)}　|　版面：南桥站</span>`));
     posts.forEach((post,i)=>{
      if(post.classList.contains('life-thread'))return;
      const header=q('.post-head',post),body=q('.post-body',post);if(!header||!body)return;
@@ -133,6 +142,11 @@ function applyPeriodDetail(root, route, page, state) {
   const profile=q('.life-blog-profile')?.closest('.side-block');
   if(side&&profile)side.prepend(profile);
   all('a[data-route="/blog/album"]').forEach(a=>{if(a.textContent==='小画夹')a.textContent='我的相册';});
+  if(side){
+   const search=q('.life-blog-list>.city-search');
+   if(search){const box=create('section','side-block period-blog-search','<h3>日志查找</h3>');const results=search.nextElementSibling?.classList.contains('city-results')?search.nextElementSibling:null;box.append(search);if(results)box.append(results);side.append(box);}
+   const snapshot=q('.v49b-blog-snapshot');if(snapshot){snapshot.classList.add('side-block','period-blog-snapshot');snapshot.prepend(create('h3','','随手拍'));side.append(snapshot);}
+  }
   const clip=q('.v49-blog-clip h3');if(clip)clip.textContent='我的相册';
   if(side){
    const people=create('section','side-block period-blog-friends','<h3>常来坐坐</h3><div>'+['阿琴','小陈','老周'].map(u=>link(lifeUserRoute(u),`${lifeAvatar(u)}<span>${u}</span>`)).join('')+'</div>');
@@ -153,6 +167,7 @@ function applyPeriodDetail(root, route, page, state) {
   all('a[data-route="/archive/recovered"]',site).forEach(a=>{
    const box=a.closest('.v49-recovery');if(box)box.remove();else a.remove();
   });
+  if(key==='company'){const gallery=q('.v49b-company-visual'),grid=q('.v49-company-grid');if(gallery&&grid)grid.after(gallery);const lead=q('.v49-corp-lead img');if(lead)lead.src='assets/life2009/company_cranes.webp';}
   if(key==='archive')site.before(create('aside','period-client-line',`<span>原站：开放馆藏目录</span><span>另存于报社工作站　${link('/archive/recovered','查看恢复资料 »')}</span>`));
   if(key==='bus'){
    all('a[data-route="/bus/driver-notice"],a[data-route="/bus/dispatch"]',site).forEach(a=>a.remove());
@@ -172,7 +187,7 @@ function applyPeriodDetail(root, route, page, state) {
  }
 
  if(route==='/portal/local/6'){
-  const article=q('.city-article');if(article){const note=create('p','period-photo-update','图片栏更新：2009年11月6日');q('.city-article-links',article)?.before(note);}
+  const article=q('.city-article');if(article&&article.querySelector('img')){const note=create('p','period-photo-update','图片栏更新：2009年11月6日');q('.city-article-links',article)?.before(note);}
  }
  if(route==='/archive/reading-room'){
   const notes=all('.doc>p').filter(p=>/^(五、|管理员批注：|又批注：)/.test(p.textContent.trim()));
@@ -187,6 +202,11 @@ function applyPeriodDetail(root, route, page, state) {
  if(['/portal/obituaries','/portal/corrections','/portal/notice'].includes(route)){
   site.before(create('aside','period-client-line',`<span>网站备份 · 包含停刊后的更新</span><span>原站页头与各条记录日期分别保留</span>`));
  }
+ // Routine source notes use a small disclosure, outside the original page.
+ all('.period-client-line:not(.period-client-hook)').forEach(line=>{
+  const folded=create('details','period-source-disclosure','<summary>恢复端附存资料 <span>▾</span></summary>');
+  const panel=create('div','period-source-disclosure-body','');while(line.firstChild)panel.append(line.firstChild);folded.append(panel);line.replaceWith(folded);
+ });
  wrapTables(root);
 }
 

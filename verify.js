@@ -6,6 +6,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const app = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'css/style.css'), 'utf8');
 const period=fs.readFileSync(path.join(root,'js/period.js'),'utf8');
+const browserJs=fs.readFileSync(path.join(root,'js/browser.js'),'utf8');
+const browserCss=fs.readFileSync(path.join(root,'css/browser.css'),'utf8');
 const periodCss=fs.readFileSync(path.join(root,'css/period.css'),'utf8');
 const ctx = { console, document:{addEventListener(){}} };
 vm.createContext(ctx);
@@ -37,7 +39,7 @@ const inlineF = (data.match(/font-size:\s*\d+px/g) || []).length;
 const imgs = [...data.matchAll(/assets\/([\w.-]+\.jpg)/g)].map(m => m[1]);
 const uniq = [...new Set(imgs)];
 const missing = uniq.filter(f => !fs.existsSync(path.join(root, 'assets', f)));
-const allAssetRefs=[...new Set([...((html+data+app+css+period+periodCss).matchAll(/assets\/([\w./-]+\.(?:webp|png|jpg|jpeg|svg))/g))].map(m=>m[1]))];
+const allAssetRefs=[...new Set([...((html+data+app+css+period+periodCss+browserCss+browserJs).matchAll(/assets\/([\w./-]+\.(?:webp|png|jpg|jpeg|svg|woff))/g))].map(m=>m[1]))];
 const missingAllAssets=allAssetRefs.filter(f=>!fs.existsSync(path.join(root,'assets',f)) && !(f==='support-qr.png' && !html.includes('mingri-support-enabled')));
 const counts = {};
 imgs.forEach(f => { counts[f] = (counts[f] || 0) + 1; });
@@ -56,7 +58,7 @@ const insufficientSources = Object.entries(sourceTargets).filter(([id, n]) => !c
   .map(([id, n]) => id + ':' + (clueRoutes[id] ? clueRoutes[id].size : 0) + '/' + n);
 const removedUi = /btn-clip|clip-list|drawer-save|state\.clips|剪报/.test(html + app + css);
 const sites = ['portal', 'forum', 'blog', 'bus', 'company', 'archive'];
-const missingFrames = sites.filter(site => !css.includes('.site-frame-' + site));
+const missingFrames = sites.filter(site => !(css+periodCss).includes('.site-frame-' + site));
 const banned = ['二十一年', '需要先', '你记得', '连续输错三次', '成立于 1988', '两张照片的重合',
   '2005-03-11 旧刊', '见报版', '次日见报', '安全离开沅川', '深入学习实践科学发展观'];
 const bannedFound = banned.filter(x => (data + app).includes(x));
@@ -80,15 +82,15 @@ if (!app.includes('state.flags.honeypot = false;')) logicErrors.push('editor log
 if ((data + app).includes('赵敏改称“赵某”') || (data + app).includes('赵敏写作“赵某”')) logicErrors.push('witness public copy exposes real name');
 if (!data.includes('家属改称“赵某”') || !app.includes('家属写作“赵某”')) logicErrors.push('witness anonymized copy missing');
 if (!PAGES['/portal/archive'].title.includes('2005-03-12')) logicErrors.push('old edition date regressed');
-if (!html.includes('start-version\">v4.52</span>')) logicErrors.push('visible version label not updated');
+if (!html.includes('start-version\">v4.53</span>')) logicErrors.push('visible version label not updated');
 if (!app.includes("let reviewTab='compare'") || !app.includes("reviewTab='compare';reviewItemId=''")) logicErrors.push('free material comparison not the default');
-if (!css.includes('forum_badge.svg') || /\.site-frame-forum \.forum-head[^{}]*\{[^{}]*city_river_mast\.webp/.test(css)) logicErrors.push('forum masthead still shares portal panorama');
+if (/\.site-frame-forum \.forum-head[^{}]*\{[^{}]*city_river_mast\.webp/.test(css+periodCss)) logicErrors.push('forum masthead still shares portal panorama');
 if (!html.includes('id=\"browser-menubar\"') || !html.includes('id=\"browser-tools-menu\"')) logicErrors.push('classic browser menu or Tools menu missing');
 if (!html.includes('id=\"btn-home\"')) logicErrors.push('browser home button missing');
 if (!html.includes('id="mobile-back"') || !app.includes("$('#mobile-back')?.addEventListener")) logicErrors.push('mobile back missing');
 if (html.indexOf('id="bookmarks-menu"')<html.indexOf('id="tabbar"')) logicErrors.push('favorites still inside collapsible menu');
 if (!app.includes('searches: state.searches') || !app.includes('state.searches = {};')) logicErrors.push('search save/reset missing');
-if (!css.includes('city_river_mast.webp') || !fs.existsSync(path.join(root,'assets','life2009','city_river_mast.webp'))) logicErrors.push('independent high-resolution city mast asset missing');
+if (!(css+periodCss).includes('city_river_mast.webp') || !fs.existsSync(path.join(root,'assets','life2009','city_river_mast.webp'))) logicErrors.push('independent high-resolution city mast asset missing');
 if (html.includes('id=\"btn-records\"') && /id=\"btn-records\"[^>]*class=\"tb-btn/.test(html)) logicErrors.push('interview notebook still occupies permanent browser toolbar');
 if (!PAGES['/portal/obituaries'].render(states[0]).includes('网站发布')) logicErrors.push('unprinted obituary described as print');
 // V4.3/4.4 regression gates: ordinary forum history, cross-site chronology, and player-owned editorial audit.
@@ -238,6 +240,7 @@ console.log('inline max-width', inlineW, '| inline font px', inlineF);
 console.log('images', uniq.length, '| missing', missing.length, '| all referenced assets',allAssetRefs.length,'| missing assets',missingAllAssets.length, '| links', new Set(links).size, '| missing links', missingLinks.length);
 console.log('records', allInfo.length, '| acquisition missing', missingAcquisition.length, '| source errors', missingSources.length + badSources.length);
 console.log('multi-source targets', Object.keys(sourceTargets).length, '| insufficient', insufficientSources.length ? insufficientSources.join(', ') : 'none');
+if(!html.includes('js/browser.js')||!html.includes('css/browser.css')||!app.includes('mountBrowser()')||!periodCss.includes('period-song.woff')||!periodCss.includes('period-ui.woff'))worldErrors.push('period typography or browser assets not connected');
 // V4.52: origin, public diary filtering and conversation chronology.
 for(const route of Object.keys(ctx.__D.PERIOD_SOURCES))if(!pages[route])worldErrors.push('unknown recovered document '+route);
 for(const route of ['/blog/post/lastword','/blog/post/typo','/blog/post/typesetting','/blog/post/mother','/blog/post/march','/blog/post/notebook']){

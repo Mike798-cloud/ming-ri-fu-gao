@@ -8,6 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231a1714'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23c9b98a' font-family='serif'%3E%E5%91%8A%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/period.css">
+<link rel="stylesheet" href="css/browser.css">
 </head>
 <body>
 <a href="#viewport" class="skip-link">跳到正文</a>
@@ -48,20 +49,21 @@
         <p class="start-note">含惊悚内容，建议16岁以上游玩。可关闭惊悚图像与动态演出，不影响推理。</p>
       </div>
     </div>
-    <footer class="start-foot"><span>进度保存在本机浏览器</span><span>abc studio <span class="start-version">v4.52</span></span></footer>
+    <footer class="start-foot"><span>进度保存在本机浏览器</span><span>abc studio <span class="start-version">v4.53</span></span></footer>
   </div>
 </section>
 
 
 <div id="game" class="hidden">
-  <div class="browser-caption"><span class="browser-caption-icon" aria-hidden="true">e</span><span id="browser-caption-title">沅川晚报</span><span class="browser-caption-suffix">－ 网页浏览器</span></div>
+  <div class="browser-caption"><span class="browser-caption-icon" aria-hidden="true">e</span><span id="browser-caption-title">沅川晚报</span><span class="browser-caption-suffix">－ 网页浏览器</span><div class="browser-window-controls"><button type="button" data-browser-command="minimize" aria-label="最小化调查窗口" title="最小化">_</button><button type="button" data-browser-command="maximize" aria-label="还原或最大化调查窗口" title="还原 / 最大化">□</button><button type="button" data-browser-command="title" aria-label="保存并关闭调查窗口" title="保存并回到标题">×</button></div></div>
   <nav id="browser-menubar" class="browser-menubar" aria-label="浏览器菜单">
-    <details class="browser-native-menu" id="browser-file-menu"><summary>文件(F)</summary><div class="browser-tools-pop" role="group" aria-label="文件(F)"><button type="button" class="browser-tool-command" data-browser-command="sites">打开站点列表</button><button type="button" class="browser-tool-command" data-browser-command="home">返回主页</button><button type="button" class="browser-tool-command" data-browser-command="close-tab">关闭当前标签页</button><button type="button" class="browser-tool-command" data-browser-command="title">返回标题</button></div></details>
-    <details class="browser-native-menu" id="browser-edit-menu"><summary>编辑(E)</summary><div class="browser-tools-pop" role="group" aria-label="编辑(E)"><button type="button" class="browser-tool-command" data-browser-command="address">选中地址栏</button><button type="button" class="browser-tool-command" data-browser-command="select">选中网页正文</button></div></details>
+    <details class="browser-native-menu" id="browser-file-menu"><summary>文件(F)</summary><div class="browser-tools-pop" role="group" aria-label="文件(F)"><button type="button" class="browser-tool-command" data-browser-command="address">打开地址(O)…</button><button type="button" class="browser-tool-command" data-browser-command="home">返回主页</button><button type="button" class="browser-tool-command" data-browser-command="close-tab">关闭当前标签页</button></div></details>
+    <details class="browser-native-menu" id="browser-edit-menu"><summary>编辑(E)</summary><div class="browser-tools-pop" role="group" aria-label="编辑(E)"><button type="button" class="browser-tool-command" data-browser-command="address">地址栏(L)</button><button type="button" class="browser-tool-command" data-browser-command="copy">复制(C)</button><button type="button" class="browser-tool-command" data-browser-command="select">选中网页正文</button></div></details>
     <details class="browser-native-menu" id="browser-view-menu"><summary>查看(V)</summary><div class="browser-tools-pop" role="group" aria-label="查看(V)"><button type="button" class="browser-tool-command" data-browser-command="back">后退</button><button type="button" class="browser-tool-command" data-browser-command="forward">前进</button><button type="button" class="browser-tool-command" data-browser-command="refresh">刷新</button><button type="button" class="browser-tool-command" data-browser-command="font">切换正文字号</button><button type="button" class="browser-tool-command" data-browser-command="compact">精简浏览器工具栏</button></div></details>
     <button id="btn-bookmarks" class="browser-menu-button" aria-expanded="false" aria-controls="bookmarks-menu" type="button" aria-label="收藏夹" title="收藏夹"><span class="browser-menu-star" aria-hidden="true">★</span>收藏夹(A)</button>
-    <details id="browser-tools-menu" class="browser-tools-menu">
-      <summary>工具(T)</summary>
+<details id="browser-tools-menu" class="browser-tools-menu"><summary>工具(T)</summary><div class="browser-tools-pop"><button class="browser-tool-command" data-browser-command="font">文字大小</button><button class="browser-tool-command" data-browser-command="compact">精简工具栏</button></div></details>
+    <details id="browser-workstation-menu" class="browser-tools-menu">
+      <summary>工作站(W)</summary>
       <div class="browser-tools-pop" role="group" aria-label="工具">
         <button id="btn-records" class="browser-tool-command" type="button" aria-label="调查笔记" title="调查笔记"><span class="tool-command-icon" aria-hidden="true">▤</span><span>调查笔记</span><span id="record-count" class="tb-count">0</span></button>
         <button id="btn-game-menu" class="browser-tool-command" type="button" title="工作站设置" aria-label="工作站设置"><span class="tool-command-icon" aria-hidden="true">⚙</span><span>工作站设置</span></button>
@@ -81,7 +83,7 @@
     <button id="mobile-back" type="button" class="tb-btn" title="后退" aria-label="后退">‹</button>
     <form id="address-form" class="tb-address" autocomplete="off" role="search">
       <span class="tb-address-mark" aria-hidden="true">e</span>
-      <span class="tb-scheme">http://</span>
+      
       <input id="address" type="text" spellcheck="false" aria-label="地址栏" placeholder="www.yuancheng-evening.com">
       <button type="submit" class="tb-go" aria-label="打开地址">转到</button>
     </form>
@@ -115,6 +117,7 @@
     <div id="record-list" class="record-list"></div>
   </aside>
 
+  <div id="browser-minimized" hidden><button type="button" id="browser-restore">▣ 沅川晚报 · 恢复调查窗口</button></div>
   <div id="modal-root"></div>
   <div id="toast" class="toast hidden" role="status"></div>
   <div id="loading" class="loading hidden">
@@ -129,6 +132,7 @@
 
 <script src="js/data.js"></script>
 <script src="js/period.js"></script>
+<script src="js/browser.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

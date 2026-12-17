@@ -1168,7 +1168,7 @@
   }
   function maybeSupportTick(){
     const now=Date.now(),dt=Math.min(1.5,Math.max(0,(now-supportLastTick)/1000));supportLastTick=now;
-    if(supportRead(SUPPORT_KEYS.prompt)||supportRead(SUPPORT_KEYS.paid)||state.ending||document.hidden||$('#game').classList.contains('hidden')||!$('#loading').classList.contains('hidden')||!currentRendered)return;
+    if(supportRead(SUPPORT_KEYS.prompt)||supportRead(SUPPORT_KEYS.paid)||state.ending||document.hidden||$('#game').classList.contains('hidden')||$('#game').classList.contains('browser-minimized')||!$('#loading').classList.contains('hidden')||!currentRendered)return;
     if(horrorRun||horrorPending||$('.overlay')||$('.print-overlay')||$('#drawer').classList.contains('open')||$('#bookmarks-menu')&&!$('#bookmarks-menu').classList.contains('hidden'))return;
     supportActiveSeconds+=dt;
     if(!supportWindowUntil||now>supportWindowUntil)return;
@@ -1471,7 +1471,7 @@
       const banner=$('.v46-corp-banner',site);banner?.classList.add('v49b-company-banner');
       // Real company news and projects: illustrations are documentary-style photographs.
       const thumbs=$$('.v49-photo img',site);
-      for(const el of thumbs){const alt=el.alt||'';if(alt.includes('工程建设'))el.src='assets/portal_site_2009.jpg';else if(alt.includes('项目')||alt.includes('南桥花园'))el.src='assets/company_project_2009.jpg';else if(alt.includes('人员'))el.src='assets/life2009/company_staff.webp';}
+      for(const el of thumbs){const alt=el.alt||'';if(alt.includes('人员'))el.src='assets/life2009/company_staff.webp';else if(alt.includes('工程建设'))el.src='assets/portal_site_2009.jpg';else if(alt.includes('项目')||alt.includes('南桥花园'))el.src='assets/company_project_2009.jpg';}
       const quick=$('.v49-corp-quick',site);
       insertAfter(quick,`<section class="v49b-company-visual" aria-label="集团经营与职工影像">${tile('/company/projects','company_site','在建工程现场')}${tile('/company/catalog/4','company_staff','项目人员交流')}${tile('/company/projects','company_bridge','项目现场巡查')}${tile('/company/gallery','company_awards','集团荣誉与资质')}</section>`);
     }
@@ -1916,7 +1916,7 @@
     }
 
     const addr = $('#address');
-    if (addr) addr.value = fakeUrl(r);
+    if (addr) addr.value = 'http://' + fakeUrl(r).replace(/^https?:\/\//,'');
     const surl = $('#status-url');
     if (surl) surl.textContent = fakeUrl(r);
     renderTabs();
@@ -2838,6 +2838,7 @@
 
    
   function init() {
+    mountBrowser();
     load();
     applySettings();
     refreshStart();
@@ -2908,10 +2909,13 @@
     menus.forEach(m=>m.addEventListener('toggle',()=>{if(m.open){menus.filter(x=>x!==m).forEach(x=>x.open=false);hideBookmarks();}}));
     $$('[data-browser-command]').forEach(b=>b.addEventListener('click',()=>{
       const cmd=b.dataset.browserCommand;closeMenus();
-      if(cmd==='sites')toggleBookmarks();
+      if(cmd==='minimize'){$('#game').classList.add('browser-minimized');$('#browser-minimized').hidden=false;$('#browser-restore').focus();}
+      else if(cmd==='maximize'){$('#game').classList.toggle('shell-restored');}
+      else if(cmd==='copy'){const a=$('#address');const value=getSelection()?.toString()||a.value.slice(a.selectionStart,a.selectionEnd);if(value)navigator.clipboard?.writeText(value).then(()=>toast('已复制')).catch(()=>toast('可使用 Ctrl+C 复制选中的内容'));else toast('请先选中要复制的内容');}
+      else if(cmd==='sites')toggleBookmarks();
       else if(cmd==='home')navigate('/portal');
       else if(cmd==='close-tab')closeTab(state.activeTabId);
-      else if(cmd==='title'){screenGeneration++;$('#loading')?.classList.add('hidden');closeDrawer();rememberScroll();save();$('#game').classList.add('hidden');$('#start-screen').classList.remove('hidden');refreshStart();}
+      else if(cmd==='title'){$('#browser-minimized').hidden=true;$('#game').classList.remove('browser-minimized');screenGeneration++;$('#loading')?.classList.add('hidden');closeDrawer();rememberScroll();save();$('#game').classList.add('hidden');$('#start-screen').classList.remove('hidden');refreshStart();}
       else if(cmd==='address'){const a=$('#address');a.focus();a.select();}
       else if(cmd==='select'){const sel=window.getSelection();const range=document.createRange();range.selectNodeContents($('#viewport'));sel.removeAllRanges();sel.addRange(range);}
       else if(cmd==='back')tabGo(-1);
@@ -2920,6 +2924,7 @@
       else if(cmd==='font'){state.settings.font=state.settings.font==='large'?'normal':'large';applySettings();save();}
       else if(cmd==='compact'){state.settings.compact=!state.settings.compact;applySettings();save();}
     }));
+    $('#browser-restore')?.addEventListener('click',()=>{$('#browser-minimized').hidden=true;$('#game').classList.remove('browser-minimized');$('#viewport').focus({preventScroll:true});});
     const mobileMenu=$('#mobile-browser-menu');
     if(mobileMenu)mobileMenu.addEventListener('click',()=>{hideBookmarks();const game=$('#game');const open=game.classList.toggle('mobile-menu-open');mobileMenu.setAttribute('aria-expanded',String(open));});
     const toolsMenu=$('#browser-tools-menu');
