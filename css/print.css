@@ -1,0 +1,33 @@
+/* Print the archived page, without the simulated browser or recovery overlays. */
+@media print{
+ @page{size:A4;margin:14mm 12mm;}
+ html,body{height:auto!important;overflow:visible!important;background:white!important;color:#111!important;}
+ #start-screen,#grain,#scanlines,.skip-link,.browser-caption,#browser-menubar,#topbar,#tabbar,#statusbar,#bookmarks-menu,#drawer,#browser-minimized,#modal-root,#toast,#loading,#save-warning,.overlay,.v426-attack,.print-overlay,.ending-screen{display:none!important;}
+ #game{position:static!important;inset:auto!important;height:auto!important;min-height:0!important;display:block!important;background:#fff!important;transform:none!important;width:100%!important;max-width:none!important;}
+ #game #viewport{position:static!important;display:block!important;height:auto!important;max-height:none!important;overflow:visible!important;width:100%!important;padding:0!important;scrollbar-gutter:auto!important;background:white!important;}
+ #viewport>.site{display:block!important;min-height:0!important;padding:0!important;background:#fff!important;}
+ #viewport .site-frame,#viewport .period-recovered,#viewport .blog-wrap,#viewport .last-wrap,#viewport .admin-box{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;}
+ #viewport nav,#viewport button,#viewport input,#viewport select,#viewport textarea,#viewport .site-crumb,#viewport .company-crumb,#viewport .forum-nav,#viewport .blog-nav,#viewport .v415-nav-toggle,#viewport .city-search,#viewport .city-results,#viewport .period-post-tools,#viewport .period-quote-preview,#viewport .period-section-nav,#viewport .life-blog-side,#viewport .site-foot,#viewport .forum-foot,#viewport .v49-footer,#viewport .portal-footer,#viewport .article-tools,#viewport .article-related,#viewport .city-article-links,#viewport .forum-pager,#viewport .era-thread-pages,#viewport .edition-reading-tools,#viewport .edition-article-pager,#viewport .period-client-line,#viewport .period-source-disclosure,#viewport .period-client-hook,#viewport .edition-attachment,#viewport [data-horror-event],#viewport .archive-mode-bar,#viewport .audit-edition-note,#viewport .last-actions{display:none!important;}
+ #viewport .period-service-body,#viewport .blog-wrap{display:block!important;}
+ #viewport .blog-main,#viewport .city-article,#viewport .period-source-body{margin:0!important;max-width:none!important;width:100%!important;padding:0!important;}
+ #viewport .period-source-head{padding:0 0 5mm!important;background:white!important;border-bottom:1px solid #888!important;}
+ #viewport .period-source-head span,#viewport .period-source-head b{color:#333!important;}
+ #viewport .period-source-title{padding:5mm 0!important;background:white!important;color:#111!important;}
+ #viewport .period-source-title h1{color:#111!important;}
+ #viewport .period-table-scroll{max-width:100%!important;overflow:visible!important;}
+ #viewport table{width:100%!important;min-width:0!important;table-layout:auto!important;border-collapse:collapse!important;}
+ #viewport th,#viewport td{white-space:normal!important;overflow-wrap:anywhere!important;}
+ #viewport thead{display:table-header-group;}
+ #viewport tr,#viewport figure,#viewport .thread-post,#viewport .edition-editor-note{break-inside:avoid;}
+ #viewport h1,#viewport h2,#viewport h3,#viewport .post-head{break-after:avoid;}
+ #viewport p{orphans:3;widows:3;}
+ #viewport a,#viewport .info{color:#111!important;text-decoration:none!important;}
+ #viewport img{max-width:100%!important;max-height:65mm;object-fit:contain!important;}
+ #viewport .doc,#viewport .blog-post,#viewport .last-card{box-shadow:none!important;}
+ #viewport .life-author{background:#f5f5f5!important;}
+ #viewport .scene-photo{margin:4mm 0!important;height:auto!important;min-height:0!important;max-height:none!important;background:transparent!important;border:0!important;}
+ #viewport .scene-photo img{display:block;width:auto!important;height:auto!important;max-height:50mm;margin:0 auto;}
+ #viewport .scene-photo .cap{position:static!important;background:white!important;color:#555!important;padding:2mm 0!important;}
+ #viewport .portal-mast,#viewport .forum-head,#viewport .blog-head{background:none!important;min-height:0!important;padding:4mm 0!important;}
+ #viewport .period-lead-photo{max-width:70mm!important;}
+}

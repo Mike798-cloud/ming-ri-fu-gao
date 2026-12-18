@@ -2,6 +2,11 @@
 'use strict';
 
 const PERIOD_SOURCES = {
+ '/bus/driver-interview':['报社采访资料','17路末班车 · 司机老周访谈','林秋整理于2009年10月31日，未刊；录音未随文字稿留存。'],
+ '/portal/aftermath':['恢复端整理资料','停刊之后 · 2009—2026','域名持有人于2026年整理，含停刊后的记录，不属于2009年原站页面。'],
+ '/portal/news/3':['报社未刊手记','记者手记：三个雾夜','2009年11月7日留稿，原注暂缓刊发、第2页缺失；随工作站备份保存。'],
+ '/bus/lost-ledger':['报社调查资料','失物登记摘录与拾物附记','公交失物登记摘页与报社后附记录合存；各项来源在正文中分列。'],
+ '/portal/news/4':['报社未刊稿','停刊首日：报社门口','2009年11月8日采访未刊稿，含手写续页；不是11月7日已发布新闻。'],
  '/archive/recovered':['报社工作站备份','恢复资料目录','城建档案与调查组移交副本；与原站目录分开保存。'],
  '/archive/2005-03-11':['调查材料副本','A-17 · 事故调查报告','2005年事故材料；2009年归档，随报社工作站备份留存。'],
  '/archive/doc/A-17':['报社留存复印件','A-17 · 第三页','2005年消防验收记录及后附补记；正文与附页分别保留。'],
@@ -16,7 +21,7 @@ const PERIOD_SOURCES = {
  '/archive/case-detail':['移交卷宗副本','询问笔录 · 节选','卷内节选，可与完整笔录对照阅读。'],
  '/archive/zhaoguoxiang':['报社调查资料','赵国强寻人记录','家属来访、寻人与材料留存记录。'],
  '/archive/dossier-2005':['报社调查资料','2005年3月 · 档案汇编','相关材料的工作副本。'],
- '/archive/case-timeline':['移交卷宗副本','案卷编年索引','依照原卷所列日期整理。'],
+ '/archive/case-timeline':['恢复端整理资料','案卷编年索引','2026年依据报道、卷宗目录及恢复端记录整理；原材料与恢复记录分别列出。'],
  '/company/pour-log':['报社留存附件','3号楼 · 浇筑记录','集团办公室2009年10月转录本；原件未随副本提供。'],
  '/company/staff':['报社留存附件','2005年3月 · 工资表','调查工作站中的人员资料副本。'],
  '/company/internal-memo':['报社留存附件','内部备忘录汇编','企业内部材料的留存副本。'],
@@ -107,7 +112,7 @@ function applyPeriodDetail(root, route, page, state) {
   const posts=all('.thread-post');
   if(posts.length){
    const title=page.title.replace(/\s*-\s*沅川论坛$/,'');
-   if(route.startsWith('/forum/thread/')) {
+   if(route.startsWith('/forum/thread/')||route.startsWith('/forum/recover?')) {
     q('.site-crumb')?.remove();
     const head=q('.forum-head');
     if(head){head.innerHTML=`<div class="forum-logo">沅川论坛<small>BBS.YUANCHENG.CN · 沅川人的网上家园</small></div><div class="forum-user">游客，您好！<br>${link('/forum','返回论坛首页')}</div>`;}
@@ -131,7 +136,7 @@ function applyPeriodDetail(root, route, page, state) {
    }
    // Small tools really work on an archived post; they do not submit a new message.
    all('.thread-post').forEach((post,i)=>{
-    post.id='period-floor-'+(i+1);const content=q('.life-thread-content',post)||post;
+    post.id='period-floor-'+(post.dataset.floor||(i+1));const content=q('.life-thread-content',post)||post;
     content.append(create('div','period-post-tools',`<button type="button" data-period-quote="${post.id}">引用</button><button type="button" data-period-top>返回顶部</button>`));
    });
   }

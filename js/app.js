@@ -166,6 +166,7 @@
       if (!['editor','maintenance'].includes(state.flags.cmsRole)) delete state.flags.cmsRole;
       // Migrate legacy saves; the old bus home is now the dedicated route-17 page.
       for (const id of ['date_real','bus_time']) if (state.sources[id]) state.sources[id].forEach(x=>{if(x.route==='/bus') x.route='/bus/line/17';});
+      if(state.sources.red_umbrella)state.sources.red_umbrella.forEach(x=>{if(x.route==='/company/gallery/2005'&&x.title==='2005 年工地合影')x.title=INFO_SOURCES.red_umbrella[1];});
       if (Array.isArray(d.notes)) state.notes=d.notes.filter(n=>n&&typeof n.text==='string'&&typeof n.route==='string').slice(0,150).map(n=>({text:n.text.slice(0,1200),route:normalizeRoute(n.route),kind:['待核','事实','推测','传言'].includes(n.kind)?n.kind:'待核',comment:String(n.comment||'').slice(0,600)}));
       if(d.searches && typeof d.searches==='object' && !Array.isArray(d.searches)) for(const [route,query] of Object.entries(d.searches).slice(0,80)){if(PAGES[route] && typeof query==='string')state.searches[route]=query.slice(0,120);}
       // Restore V4.7 working papers; preserve V4.4 notes and judgments without inventing read sources.
@@ -180,7 +181,7 @@
       if(Array.isArray(d.compareRefs))state.compareRefs=[0,1].map(i=>typeof d.compareRefs[i]==='string'?d.compareRefs[i]:'');
       if(Array.isArray(d.relations))state.relations=d.relations.filter(r=>r&&typeof r.left==='string'&&typeof r.right==='string'&&typeof r.route==='string').slice(0,60).map(r=>({left:r.left.slice(0,80),right:r.right.slice(0,80),kind:RELATION_KINDS.includes(r.kind)?r.kind:'待核关系',route:normalizeRoute(r.route),note:String(r.note||'').slice(0,400)}));
       if (!state.flags.cmsRole && state.info.includes('original') && !state.flags.honeypot) state.flags.cmsRole='editor';
-      if (['truth','witness','complicity','silence'].includes(d.ending)) { state.ending = d.ending; state.release = d.release && d.release.key===d.ending ? d.release : buildRelease(d.ending); }
+      if (['truth','witness','complicity','silence'].includes(d.ending)) { state.ending = d.ending; state.release = d.release && d.release.key===d.ending ? d.release : {...buildRelease(d.ending),attachments:[],legacy:true}; }
       if (d.settings && typeof d.settings==='object') {state.settings={...DEFAULT_SETTINGS,...d.settings};state.settings.volume=Number.isFinite(Number(state.settings.volume))?Math.min(1,Math.max(0,Number(state.settings.volume))):0.6;state.settings.font=state.settings.font==='large'?'large':'normal';state.settings.muted=state.settings.muted===true;state.settings.crt=state.settings.crt===true;state.settings.motion=state.settings.motion!==false;state.settings.horrorImages=state.settings.horrorImages===true;state.settings.horrorConfigured=state.settings.horrorConfigured===true;state.settings.horrorMotion=state.settings.horrorMotion!==false;}
       if (d.route) state.route = normalizeRoute(d.route);
       if (Array.isArray(d.visited)) state.visited = [...new Set(['portal',...d.visited.filter(x=>typeof x==='string'&&['portal','forum','blog','bus','company','archive','admin','last'].includes(x))])];
@@ -796,7 +797,7 @@
     ['personnel','/archive/personnel','工地人员登记 B-10','3 月 11 日 夜班应到 11 人，实到 10 人。缺勤一栏写着：“赵国强，未请假。”']
   ];
   const REVIEW_PROMPTS = [
-    {id:'accident_date',title:'事故时间',claim:'A-17 所记坠落事故与集团大事记所列奠基活动发生在不同日期。',answer:'publish',unlockGroups:[['incident','inspection'],['projects']],groups:[['incident','inspection'],['projects']],explain:'事故报告或第 3 页提供事故日期；集团项目大事记提供其公布的奠基日。停运日期本身不能证明事故。'},
+    {id:'accident_date',title:'事故时间',claim:'A-17 所记事故日期与集团大事记标示的奠基日期不同。',answer:'publish',unlockGroups:[['incident','inspection'],['projects']],groups:[['incident','inspection'],['projects']],explain:'事故报告或第 3 页记载事故日期，集团大事记另列奠基日期。这里核对的是两份材料所写的日期，不能据此确认实际奠基日；停运日期本身也不能证明事故。'},
     {id:'fire_receipt',title:'整改是否经过复查',claim:'3 月 13 日的回执足以证明消防设施通过复查。',answer:'uncertain',unlockGroups:[['receipt'],['inspection','dossier','incident']],groups:[['receipt'],['inspection','dossier','incident']],explain:'回执填于事故之后，复查签字为空；原验收不合格。不能从这两份记录确定后来实际通过了复查，也不能断言从未整改。'},
     {id:'missing_people',title:'失踪者的命运',claim:'现有材料足以认定三名失踪者已遇害且死因一致。',answer:'uncertain',unlockGroups:[['missing'],['objects','weather','draft']],groups:[['missing'],['objects','weather','draft']],explain:'B-09 记录失踪与结案说法；失物、雾警或草稿提供线索而非死因。可提出重启调查请求，不能以推测补全结局。'},
     {id:'editor_death',title:'林秋的死因',claim:'晚报网站的更正足以证实林秋因抑郁自杀。',answer:'uncertain',unlockGroups:[['obituary'],['draft']],groups:[['obituary']],explain:'更正无医疗证明或家属署名，不能确立死因。草稿、录音与报警登记提示她遭遇施压且曾求助，但不能据此确定直接死因。'},
@@ -882,9 +883,36 @@
   const COPY_LIMIT=24000, COPY_BUDGET=900000;
   const COPY_SITES={portal:'沅川晚报',forum:'沅川论坛',blog:'夜班编辑室',bus:'南桥公交',company:'南桥建设集团',archive:'市城建档案馆',admin:'报社后台',last:'签版资料'};
   let compareFilter={site:'',query:''};
+  // Only archived text is copied: hidden sections wait until opened; recovery effects stay separate.
+  function visibleArchiveText(root,route){
+    const parts=[];
+    let sections=state.flags.openedSourceSections;
+    if(!sections||typeof sections!=='object'||Array.isArray(sections))sections=state.flags.openedSourceSections={};
+    const known=new Set(Array.isArray(sections[route])?sections[route].filter(k=>typeof k==='string').slice(0,100):[]);
+    const keys=new Map();
+    $$('details',root).filter(d=>!d.closest('.edition-attachment,.v424-event')).forEach((d,i)=>{
+      const key=[d.className,d.closest('.thread-post')?.id||d.id||i,$(':scope>summary',d)?.textContent.trim()].join('|').slice(0,240);
+      keys.set(d,key);if(d.open)known.add(key);
+    });
+    if(known.size)sections[route]=[...known].slice(0,100);
+    const block=new Set(['DIV','P','SECTION','ARTICLE','HEADER','FOOTER','H1','H2','H3','H4','LI','UL','OL','TR','TABLE','PRE','BLOCKQUOTE','FIGURE','FIGCAPTION','ASIDE','NAV','DETAILS','SUMMARY']);
+    function read(node){
+      if(node.nodeType===Node.TEXT_NODE){parts.push(node.nodeValue);return;}
+      if(node.nodeType!==Node.ELEMENT_NODE)return;
+      if(node.matches('[hidden],.hidden,script,style,button,input,select,textarea,.v424-event,.edition-attachment,.period-quote-preview,.period-post-tools,#archive-local-results'))return;
+      const style=getComputedStyle(node);if(style.display==='none'||style.visibility==='hidden')return;
+      if(block.has(node.tagName))parts.push('\n');
+      if(node.tagName==='DETAILS'&&!node.open&&!known.has(keys.get(node))){const summary=node.querySelector(':scope>summary');if(summary)read(summary);}
+      else if(node.tagName==='BR')parts.push('\n');
+      else for(const child of node.childNodes)read(child);
+      if(node.tagName==='TD'||node.tagName==='TH')parts.push('\t');
+      if(block.has(node.tagName))parts.push('\n');
+    }
+    read(root);return parts.join('').replace(/[ \t]+\n/g,'\n').replace(/\n[ \t]+/g,'\n').replace(/\n{3,}/g,'\n\n');
+  }
   function captureReadPage(r,viewport){
     if(!isReadPage(r))return;
-    const text=(viewport.innerText||'').trim();if(!text)return;
+    const text=visibleArchiveText(viewport,r).trim();if(!text)return;
     delete state.pageCopies[r];state.pageCopies[r]=text.slice(0,COPY_LIMIT);state.pageCopyLengths[r]=text.length;
     let size=Object.values(state.pageCopies).reduce((n,v)=>n+v.length,0);
     const protectedRoutes=new Set([r,...state.compareRefs]);
@@ -1013,6 +1041,8 @@
     const recovered=Object.keys(RECOVERY_ALL).filter(recoverySeen);
     if(recovered.length)html+='<div class="record-group"><div class="record-group-head">恢复端异常记录 · '+recovered.length+'</div><p class="note-help">来源未核实。</p><button type="button" class="mbtn" id="recovery-worksheet-entry">对照异常记录</button>'+recovered.map(id=>`<button type="button" class="record-item" data-recovery-record="${id}"><span class="record-order">!</span><span class="record-copy"><b>${RECOVERY_ALL[id].title}</b><small>${RECOVERY_ALL[id].source}</small></span></button>`).join('')+'</div>';
     if(relayRead())html+='<div class="record-group"><div class="record-group-head">本地残留文件</div><button type="button" class="record-item" id="recovery-relay-entry"><span class="record-order">LOG</span><span class="record-copy"><b>relay-08.log</b><small>转接表 / 未验证</small></span></button></div>';
+    const trail=(Array.isArray(state.flags.visitTrail)?state.flags.visitTrail:[]).filter(r=>state.seenRoutes.includes(r)&&(PAGES[r]||HIDDEN[r]));
+    if(trail.length)html+='<details class="edition-visit-trail"><summary>最近查阅 · '+trail.length+' 页</summary>'+trail.map(r=>'<button type="button" class="record-item" data-record-route="'+escapeHtml(r)+'"><span class="record-copy"><b>'+escapeHtml(routeTitle(r))+'</b><small>'+escapeHtml(fakeUrl(r))+'</small></span></button>').join('')+'</details>';
     html += '<div class="record-guide"><button type="button" class="mbtn" id="record-guide">卡住了？查看提示</button></div>';
     list.innerHTML = html;
     $$('.record-item[data-record-route]', list).forEach(el => el.addEventListener('click', () => {
@@ -1033,51 +1063,61 @@
   }
 
   function currentHint() {
-    if (!has('thread_real')) return [
-      '你还没有拿到林秋被删掉的那条主题。先看论坛主题列表，别被同名的公开讨论帖带偏。',
-      '已删主题只留下一个 NQ 编号。站务公告可以按编号恢复它。',
-      '在论坛首页找到 NQ-1107 并记下，然后到站务公告提交恢复。'
+    if(state.ending)return ['这次签版已经结束，原网页和调查笔记仍可回看。','后续存档中保留了公开版本与本次调查记录。','从结局页选择回看存档；重新调查会另行询问是否清除当前进度。'];
+    const caseStarted=['date_real','page3','victim_name','pattern','original'].some(has)||state.flags.lookupIncident0311===true||materialRead('incident')||materialRead('inspection');
+    const topicFound=has('thread_real')||state.flags.lookupThread1107===true||state.seenRoutes.includes('/forum/recover?NQ-1107');
+    if(!state.seenRoutes.includes('/portal/obituaries/preview')&&!topicFound&&!caseStarted)return ['恢复工作站发现了一份待签讣告，可以先核对名字和刊发日期。','晚报首页上方有恢复记录，能打开那份预览。','回到晚报首页，点击“查看待签讣告”。'];
+    if(!state.seenRoutes.includes('/forum/recover?NQ-1107')&&!caseStarted)return [
+      '论坛里提到一条被删除的主题，原帖编号还在。',
+      '记下那条主题的 NQ 编号，到站务公告查询留存副本。',
+      '论坛首页可找到 NQ-1107，在站务公告的本地查询框中输入该编号。'
     ];
-    if (!has('date_real')) return [
-      '事故日期不要用集团项目页上的时间代替。公交公司的历史公告更接近原始记录。',
-      '去南桥公交的 17 路线主页，翻到 2005 年的停运公告。',
-      '公告写的是 2005-03-11 末班车停运。到档案馆首页的“恢复的非公开资料索引”，输入这个日期。'
+    if(!has('date_real')&&!has('page3')&&!has('victim_name')&&!materialRead('incident'))return [
+      '集团项目页上的日期未必是事故发生日，还可以找另一份当时的记录。',
+      '南桥公交的17路页面保留了2005年的停运公告，带下划线的日期可以记入笔记。',
+      '记下17路页面的2005-03-11，再打开档案馆页顶“恢复端附存资料”，进入工作资料目录按日期查询。'
     ];
-    if (!has('victim_name') || !has('page3')) return [
-      '档案里的姓名被涂黑了，报告还缺一页。你需要在不同卷宗之间交叉核对。',
-      '事故报告涂黑处、档案汇编、物证清单，都能互相补上缺的那一块。',
-      '在 2005-03-11 事故报告里核对涂黑姓名；第 3 页在档案汇编或物证清单里补记。'
+    if(has('victim_name')&&!has('page3')&&!has('date_real'))return [
+      '死者身份已有记录，缺页的来源还需要核对。',
+      '工作资料目录中的2005年3月档案汇编保留了复印材料与缺页说明。',
+      '打开2005年3月档案汇编，核对其中的消防验收记录并将第3页记入笔记。'
     ];
-    if (!has('pattern')) return [
-      '南桥站附近不只发生过工地事故。看看还有哪些人失踪。',
-      'B-09 卷宗按日期列了失踪夜；分类广告里的失物登记也能按时间排。',
-      '打开档案馆 B-09，记下三个失踪夜；也可从分类广告的失物登记进入卷宗交叉核对。'
+    if(!has('victim_name')||!has('page3'))return [
+      '事故报告的姓名和缺页情况还没核齐，可以先对照留存副本。',
+      '报告里的涂黑姓名可与源文件核对，第三页另有报社复印件。',
+      '在事故报告中点击“核对涂黑处与源文件”，将第3页记录记入笔记，再打开A-17复印件复核。'
     ];
-    if (!has('admin_user') || !has('employee_id')) return [
-      '从材料核对总编辑账号与可能使用的工号，不必先点击记录。',
-      '总编辑的名字在讣告或停刊公告上；工号在工资表、人员登记或档案汇编里。',
-      '记下郑维和 0311，再从晚报页脚进入后台。默认维护账号不能签版。'
+    if(!has('pattern'))return [
+      '南桥站附近还有几起失踪，日期和失物值得放在一起看。',
+      '工作资料目录的B-09保留了三案记录，公交失物登记也有相应日期。',
+      '从工作资料目录打开B-09，将“三个失踪夜”记入调查笔记。'
     ];
-    if (!materialRead('interview')) return [
-      '清样引用了夜班笔录。正式放版前，编辑部需要核对原始询问材料，而不只依赖稿件里的转述。',
-      '档案馆的 B-09 附件 2 收录了马国强、郑维、赵敏和匿名夜班工人的询问笔录。',
-      '查阅档案馆“询问笔录（全文）”，再返回 CMS 重新登录。'
+    if(!materialRead('interview'))return [
+      '清样引用了夜班工人的笔录，签发前还要看他的原话。',
+      'B-09的结案材料附有询问笔录，节选后面能找到全文。',
+      '从工作资料目录打开B-09结案材料，进入询问笔录，再点击全文链接。已登录后台的话，读完后可以直接回去核验。'
     ];
-    if (!has('original')) return [
-      '登录成功不等于可以签版。清样只对完成核验的编辑开放。',
-      '如果后台把你挡在清样外，说明还有材料没核完。检查死者身份、第 3 页和三起失踪记录。',
-      '补齐三项核验后重新登录；签之前，先把原稿、删改版和证人版都读一遍。'
+    if(state.flags.cmsRole!=='editor'&&(!has('admin_user')||!has('employee_id')))return [
+      '材料已经能相互对照，接下来要找能处理清样的编辑账号。',
+      '总编辑的姓名在讣告和停刊公告上，相关工号可查工资表或人员登记。账号与密码可以直接填写。',
+      '从晚报页脚打开“本站管理”，使用zhengwei和0311登录；维护账号不能签版。'
     ];
-    if (!state.flags.read_witness_request) return [
-      '原稿已经能签。但你还没听过证人对发表方式的要求。',
-      '留言本里的赵敏通向论坛资料；她的站内信会说明她怕什么。',
-      '读完赵敏的站内信，再回最后一版，会出现证人保护版。'
+    if(state.flags.cmsRole!=='editor')return [
+      '目前还没有进入可签版的编辑会话。',
+      '后台的维护账号只有查阅权限，请使用材料中的总编辑账号。',
+      '打开本站管理，以zhengwei和0311登录。'
     ];
-    return [
-      '证据已经足够，剩下的是选择，不是再找材料。',
-      '原稿保留实名附录；证人保护版隐去身份；删改版与撤版也各有代价。',
-      '回到最后一版，逐段核对三种版本的差别，再决定签哪一版。'
+    if(!has('original'))return [
+      '四项材料已经齐备，可以回后台重新核验。',
+      '编辑会话还在，不用再输入账号，稿件管理上方有“待签清样”。',
+      '回到后台点击“待签清样”，或在清样待核页点击“重新核验并打开清样”。'
     ];
+    if(!state.flags.read_witness_request)return [
+      '原稿已经能签，证人还有一封关于发表方式的来信。',
+      '博客留言本中的赵敏通向论坛资料，她的站内信还没读。',
+      '打开赵敏的论坛资料，阅读站内信，再回清样核对新增的证人保护版。'
+    ];
+    return ['材料已经齐备，可以逐份核对待签文本。','原稿保留实名附录，证人保护版隐去可识别身份，删改版与撤版也有各自的后果。','回到最后一版，读完各份清样后再决定；调查笔记不会随稿件公开。'];
   }
 
   function showInvestigationHint() {
@@ -1210,7 +1250,7 @@
       <p>2026年，你买下了沅川晚报废弃的网站域名，恢复了一份旧备份。</p>
       <p>原总编辑当天还在接受采访，恢复端却出现了拟于明日刊发的讣告。通过公开网页、归档资料与后台清样核对被改动的记录，最后由你决定如何处理待签清样。</p><p>本作含虚构惊悚图像和威胁文字；所有异常均发生于游戏内部。可在设置关闭惊悚图像。</p>
       <h3>操作</h3>
-      <p>像平时上网一样浏览链接，留意署名、日期和编号。有些资料需要通过站内搜索或后台登录才能找到。点击标出的线索可以保存到调查笔记；如果不知道接下来查什么，可以在「工具 → 调查笔记」里查看提示（手机端先打开菜单）。</p>
+      <p>像平时上网一样浏览链接，留意署名、日期和编号。有些资料需要通过站内搜索或后台登录才能找到。点击标出的线索可以保存到调查笔记；如果不知道接下来查什么，可以在「工作站 → 调查笔记」里查看提示（手机端先打开菜单）。</p>
       <h3>制作</h3>
       <p>游戏不需要注册，调查记录仅保存在本机浏览器。故事中的机构、人物、地点与事件均为虚构，图片为生成式插图，并非真实新闻照片。</p>
       <div class="modal-actions"><button class="mbtn" id="about-close">关闭</button></div>
@@ -1508,6 +1548,9 @@
     applyV49(tpl, route, page.site);
     applyV49B(tpl, route, page.site);
     applyPeriodDetail(tpl, route, page, state);
+    applyEditionDetail(tpl, route, page, state);
+    applyServiceDetail(tpl, route, page);
+    markActiveNav(tpl, route);
     const nav=$('.portal-nav,.forum-nav,.life-blog-nav,.bus-nav,.company-nav,.archive-nav',tpl);
     if(nav){nav.classList.add('v415-site-nav');nav.insertAdjacentHTML('beforebegin','<button type="button" class="v415-nav-toggle" aria-expanded="false">本站栏目 <span aria-hidden="true">▾</span></button>');}
     ensureH1(tpl, page.title);
@@ -1794,8 +1837,8 @@
     if(!pair)return;
     const [id,event]=pair;
     if(id==='E06'&&(state.flags.cmsRole!=='editor'||!has('original')))return;
-    if(id==='E02'&&!has('date_real')&&!has('page3'))return;
-    if(id==='E05'&&!has('thread_real')&&!has('page3'))return;
+    if(id==='E02'&&!has('date_real')&&!has('page3')&&state.flags.lookupIncident0311!==true)return;
+    if(id==='E05'&&!has('thread_real')&&!has('page3')&&state.flags.lookupThread1107!==true)return;
     if(!state.flags.horrorSeen||typeof state.flags.horrorSeen!=='object'||Array.isArray(state.flags.horrorSeen))state.flags.horrorSeen={};
     if(!Object.hasOwn(state.flags.horrorSeen,id))state.flags.horrorSeen[id]=true;
     if(id==='E01'){const el=$('.v424-queue',viewport);if(el){el.dataset.horrorEvent=id;$('.v424-queue-note',el)?.insertAdjacentHTML('beforeend',recoveryFragment(id));const btn=document.createElement('button');btn.className='btn-old v428-compare-btn';btn.textContent='查看原栏与预览的区别';btn.onclick=()=>showRecoveryRecord(id);$('.v424-queue-links',el)?.append(btn);}return;}
@@ -1858,7 +1901,8 @@
       const missing = req.filter(x => !has(x));
       const missingAlternative = anyReq.length > 0 && !anyReq.some(has);
       // Recovered copies may be reached through more than one independently documented route.
-      accessible = missing.length === 0 && !missingAlternative;
+      const matchedLookup=(r==='/forum/recover?NQ-1107'&&state.flags.lookupThread1107===true)||(r==='/archive/2005-03-11'&&state.flags.lookupIncident0311===true);
+      accessible = missing.length === 0 && (!missingAlternative||matchedLookup);
       if (!accessible) { page = PAGES['/403']; accessible = false; }
     }
     if (!page) { page = PAGES['/404']; accessible = false; }
@@ -1873,6 +1917,8 @@
     viewport.innerHTML = composeSiteHtml(r, page).innerHTML;
     if(accessible)captureReadPage(r,viewport);
     if(accessible)attachHorrorEvent(r,viewport);
+    arrangeEditionAttachments(viewport);
+    if(accessible&&!['admin','last','error'].includes(page.site)&&!['/403','/404','/search'].includes(r)){const trail=Array.isArray(state.flags.visitTrail)?state.flags.visitTrail:[];state.flags.visitTrail=[r,...trail.filter(x=>x!==r&&typeof x==='string'&&(PAGES[x]||HIDDEN[x]))].slice(0,12);}
     $$('.v415-nav-toggle',viewport).forEach(btn=>btn.addEventListener('click',()=>{const open=btn.getAttribute('aria-expanded')!=='true';btn.setAttribute('aria-expanded',String(open));btn.nextElementSibling?.classList.toggle('v415-nav-open',open);}));
     $$('.v415-rank-toggle',viewport).forEach(btn=>btn.addEventListener('click',()=>{const open=btn.getAttribute('aria-expanded')!=='true';btn.setAttribute('aria-expanded',String(open));btn.parentElement.classList.toggle('v415-expanded',open);btn.textContent=open?'收起排行 ▴':'展开全部排行 ▾';}));
     if(state.ending && !r.startsWith('/portal/epilogue')) {
@@ -2127,37 +2173,24 @@
     host.appendChild(box);
   }
 
-  const PORTAL_RELATED = [
-    ['/portal/news/3', '记者手记：三个雾夜'],
-    ['/portal/oldtown', '老街 17 号'],
-    ['/portal/feature/17', '17 号楼的裂缝'],
-    ['/portal/news/2', '南桥花园一期交付'],
-    ['/portal/news/4', '南桥站末班车'],
-    ['/portal/archive', '2005 年旧刊']
-  ];
-
+  const PORTAL_RELATED = {
+    '/portal/news':['/portal/news/2','/company/projects'],
+    '/portal/news/2':['/company/projects','/company/catalog/1'],
+    '/portal/oldtown':['/portal/archive','/portal/news/2'],
+    '/portal/news/3':['/archive/missing','/bus/dispatch'],
+    '/portal/news/4':['/portal/notice','/portal/obituaries'],
+    '/portal/feature/17':['/portal/feature/17/2','/archive/report-full']
+  };
   function applyPortalExtras(root, route) {
-    if (route === '/portal' || route.startsWith('/portal/local/') || route.startsWith('/portal/channel/')) return;
-    const viewport = root;
-    if (!viewport || $('.article-extra', viewport)) return;
-    const headline = $('.headline', viewport);
-    if (!headline) return;
-    const container = headline.parentElement;
-    if (!container) return;
-    const ps = container.querySelectorAll(':scope > p');
-    const lastP = ps.length ? ps[ps.length - 1] : null;
-    const used = lastP ? lastP.textContent : '';
-    let links = PORTAL_RELATED.filter(x => x[0] !== route && !used.includes(x[1]));
-    if (!links.length) links = PORTAL_RELATED.filter(x => x[0] !== route);
-    links = links.slice(0, 3);
-    const extra = document.createElement('div');
-    extra.className = 'article-extra';
-    extra.innerHTML = '<div class="article-editor">沅川晚报网络版</div>' +
-      '<div class="article-related"><b>相关阅读</b><ul>' +
-      links.map(x => '<li>' + navLink(x[0], x[1]) + '</li>').join('') + '</ul></div>' +
-      '<div class="article-tools"><a href="#" class="navlink js-print">打印本页</a><span>·</span>' +
-      '<a href="#" class="navlink js-top">返回顶部</a></div>';
-    container.insertBefore(extra, lastP);
+    if(route==='/portal'||route.startsWith('/portal/local/')||route.startsWith('/portal/channel/'))return;
+    if(!root||$('.article-extra',root))return;
+    const headline=$('.headline',root),container=headline?.parentElement;if(!container)return;
+    const used=new Set($$('a[data-route]',container).map(a=>a.dataset.route));
+    const routes=(PORTAL_RELATED[route]||[]).filter(r=>r!==route&&!used.has(r)&&(PAGES[r]||HIDDEN[r]));
+    const label=PERIOD_SOURCES[route]?'相关留存材料':'相关阅读';
+    const extra=document.createElement('div');extra.className='article-extra';
+    extra.innerHTML='<div class="article-editor">沅川晚报网络版</div>'+(routes.length?'<div class="article-related"><b>'+label+'</b><ul>'+routes.map(r=>'<li>'+navLink(r,routeTitle(r).replace(/\s*-\s*沅川晚报.*$/,''))+'</li>').join('')+'</ul></div>':'')+'<div class="article-tools"><a href="#" class="navlink js-print">打印本页</a><span>·</span><a href="#" class="navlink js-top">返回顶部</a></div>';
+    container.append(extra);
   }
 
   const BLOG_COMMENTS = {
@@ -2172,9 +2205,9 @@
       ['林秋', '2009-10-29 09:05', '名字不能错。等我确认。']
     ],
     '/blog/post/nightshift': [
-      ['老周', '2009-11-08 00:12', '末班车我坐过。司机不说话，只点头。'],
-      ['匿名', '2009-11-08 08:03', '南桥站不是早拆了吗？'],
-      ['桥头阿强', '2009-11-08 09:40', '17 路还在跑。别问了。']
+      ['老周', '2009-11-08 00:12', '刚从印刷间出来，桌上那份清样我收好了。给你打电话一直不通，看到回一个。'],
+      ['匿名', '2009-11-08 08:03', '早上经过报社，门口围了好多人，今天报纸没送来。这边有没有人知道怎么回事？'],
+      ['桥头阿强', '2009-11-08 09:40', '车还在跑，我今早坐过。报社那边没开门，订报的先别跑过去，我下午再去问。']
     ],
     '/blog/post/recipe-cabbage': [
       ['阿琴', '2009-10-19 12:40', '梅干菜要提前泡，不然发苦。'],
@@ -2185,16 +2218,16 @@
       ['匿名', '2009-10-02 08:17', '书单收了。最后一本找不到。']
     ],
     '/blog/post/mother': [
-      ['阿琴', '2009-10-13 19:44', '信留着就好。别烧。'],
+      ['阿琴', '2009-10-13 19:44', '信纸单独找个袋子装着吧，别夹在菜谱里，上回那页都让油浸透了。'],
       ['匿名', '2009-10-14 00:02', '我妈也不会用手机。']
     ],
     '/blog/post/typo': [
-      ['老周', '2009-11-02 23:50', '错一个字，得赔一期。'],
-      ['小顾', '2009-11-03 09:12', '铅字反过来，确实看不出来。']
+      ['老周', '2009-11-02 23:50', '名字那一栏多校一遍，清样拿到手也别急着扔。我桌上还留着上回出错的那张。'],
+      ['小顾', '2009-11-03 09:12', '电脑里看久了眼睛花，打出来反而容易看出错字。我现在都先印一张。']
     ],
     '/blog/post/march': [
-      ['老周', '2009-03-12 00:20', '日子是死的，人是活的。'],
-      ['匿名', '2009-03-12 10:05', '每年这一天，南桥站都特别安静。']
+      ['老周', '2009-03-12 00:20', '那份旧样报还在我这里，折角处有点破，改天上班拿给你。'],
+      ['匿名', '2009-03-12 10:05', '早上也在那边等过，雾大，看不清车。你后来坐上了没有？']
     ]
   };
 
@@ -2261,6 +2294,44 @@
     const item={route,title:page.title,raw};citySearchCache.set(route,item);return item;
   }
   const cityNorm=v=>String(v).normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+  function normalizeArchiveQuery(value){
+    return String(value||'').normalize('NFKC').trim().slice(0,120)
+      .replace(/[—–－]/g,'-')
+      .replace(/(20\d{2})\s*[年.\/\-]\s*(\d{1,2})\s*[月.\/\-]\s*(\d{1,2})\s*日?/g,(_,y,m,d)=>y+'-'+m.padStart(2,'0')+'-'+d.padStart(2,'0'))
+      .replace(/\b([AB])\s*-\s*(\d+)\b/gi,(_,prefix,n)=>prefix.toUpperCase()+'-'+n);
+  }
+  function availableWorkCopy(route){
+    const page=PAGES[route]||HIDDEN[route];if(!page||!PERIOD_SOURCES[route])return false;
+    if(PAGES[route])return true;
+    const matched=route==='/archive/2005-03-11'&&state.flags.lookupIncident0311===true;
+    return (page.requires||[]).every(has)&&(!(page.requiresAny||[]).length||page.requiresAny.some(has)||matched);
+  }
+  function searchWorkCopies(query,box){
+    if(!box)return;const q=normalizeArchiveQuery(query),words=q.split(/\s+/).filter(Boolean).map(cityNorm);
+    if(!words.length){box.replaceChildren();return;}
+    const catalog=document.createElement('div');catalog.innerHTML=PAGES['/archive/recovered'].render(state);
+    const entries=new Map(),add=(route,label='')=>{if(route!=='/archive/recovered'&&availableWorkCopy(route))entries.set(route,((entries.get(route)||'')+' '+label).trim());};
+    // Search the current directory and documents the player has actually read.
+    // Unvisited documents contribute only their already-listed title, not hidden body text.
+    $$('.archive-table tr',catalog).forEach(row=>{
+      const code=row.cells[0]?.textContent.trim();
+      const label=[...row.cells].map(c=>c.textContent.trim()).join(' · ');
+      if(code==='A-17')add(has('page3')?'/archive/doc/A-17':'/archive/report-full',label);
+      if(code==='B-09')add('/archive/missing',label);
+    });
+    $$('a[data-route]',catalog).forEach(a=>add(a.dataset.route,a.textContent));
+    state.seenRoutes.forEach(route=>add(route));
+    const hits=[];
+    for(const [route,label] of entries){
+      const page=PAGES[route]||HIDDEN[route],title=PERIOD_SOURCES[route][1],read=isReadPage(route),copy=read?(state.pageCopies[route]||''):'';
+      if(!words.every(w=>cityNorm(page.title+' '+title+' '+label+' '+copy).includes(w)))continue;
+      const raw=(copy||label||title).replace(/\s+/g,' ').trim(),needle=q.toLowerCase(),at=raw.toLowerCase().indexOf(needle),start=at>28?at-28:0;
+      hits.push({route,title,read,excerpt:(start?'…':'')+raw.slice(start,start+150)+(raw.length>start+150?'…':'')});
+    }
+    hits.sort((a,b)=>Number(b.read)-Number(a.read)||a.route.localeCompare(b.route));
+    box.innerHTML='<p class="city-result-count">工作资料 · “'+escapeHtml(q)+'” · '+hits.length+' 条</p><p class="work-query-scope">检索范围：当前目录与已读副本</p>'+(hits.length?hits.map(x=>'<div class="city-hit"><a href="#" class="navlink" data-route="'+escapeHtml(x.route)+'">'+escapeHtml(x.title)+'</a><p>'+escapeHtml(x.excerpt)+'</p><small>'+(x.read?'已读副本':'目录条目')+' · '+escapeHtml(fakeUrl(x.route))+'</small></div>').join(''):'<p>没有匹配的工作资料，请核对题名、档号或日期，也可以继续查看下方目录。</p>')+'<p><a href="#" class="navlink" data-route="/archive/catalog">另查原站开放馆藏目录</a></p>';
+    markLinkStates(box);$$('a[data-route]',box).forEach(a=>a.onclick=e=>{e.preventDefault();navigate(a.dataset.route);});
+  }
   function citySearch(site,q,box){
     if(!box)return;
     q=String(q||'').trim().slice(0,120);
@@ -2287,11 +2358,11 @@
   function bindCitySearch(viewport){
     $$('form[data-city-search]',viewport).forEach(f=>{
       const route=state.route;
-      const input=f.elements.q;const result=f.nextElementSibling;
+      const input=f.elements.q;const result=f.nextElementSibling;f.noValidate=true;f.addEventListener('input',()=>input.removeAttribute('aria-invalid'));input.setAttribute('aria-label',({portal:'检索晚报新闻',forum:'检索论坛主题与回帖',blog:'检索已发表日志',bus:'检索线路与公告',company:'检索集团信息',archive:'检索开放馆藏目录'})[f.dataset.citySearch]||'站内检索');
       input.maxLength=120;
       input.addEventListener('input',()=>{if(!input.value.trim()&&state.searches[route]){delete state.searches[route];if(result)result.replaceChildren();save();}});
       if(state.searches[route]){input.value=state.searches[route];citySearch(f.dataset.citySearch,input.value,result);}
-      f.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim().slice(0,120);if(q){if(Object.keys(state.searches).length>=80&&!state.searches[route])delete state.searches[Object.keys(state.searches)[0]];state.searches[route]=q;}else delete state.searches[route];citySearch(f.dataset.citySearch,q,result);save();});
+      f.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim().slice(0,120);if(!q){result.textContent='请填写'+({portal:'新闻标题、关键词或日期',forum:'主题、回帖内容或用户名',blog:'日志标题或正文关键词',bus:'线路号、站名或公告关键词',company:'项目、招聘或招标关键词',archive:'档号、题名或年度'})[f.dataset.citySearch]+'。';input.setAttribute('aria-invalid','true');input.focus();return;}if(q){if(Object.keys(state.searches).length>=80&&!state.searches[route])delete state.searches[Object.keys(state.searches)[0]];state.searches[route]=q;}else delete state.searches[route];citySearch(f.dataset.citySearch,q,result);save();});
     });
   }
   function addNotebookNote(text,route){
@@ -2309,6 +2380,10 @@
     const viewport = $('#viewport');
     if (!viewport) return;
     bindCitySearch(viewport);
+    bindServiceControls(viewport);
+    const capturedRoute=state.route;
+    $$('details',viewport).filter(d=>!d.closest('.edition-attachment,.v424-event')).forEach(d=>d.addEventListener('toggle',()=>{if(d.isConnected&&state.route===capturedRoute&&isReadPage(capturedRoute)){captureReadPage(capturedRoute,viewport);save();}}));
+    bindEditionControls(viewport, {size:()=>{state.settings.font=state.settings.font==='large'?'normal':'large';applySettings();save();}, compare:()=>openReviewDesk('compare'),photo:(src,caption)=>{if(!/^assets\/[\w./-]+$/.test(src))return;openModal('<button class="modal-close" aria-label="关闭照片">×</button><figure class="edition-photo-view"><img src="'+escapeHtml(src)+'" alt="'+escapeHtml(caption)+'"><figcaption>'+escapeHtml(caption)+'</figcaption></figure>');}});
     const boardFilter=$('#forum-search',viewport);
     if(boardFilter){
       const rows=$$('.life-table tbody tr',viewport);
@@ -2320,7 +2395,7 @@
     $$('.navlink', viewport).forEach(a => {
       a.addEventListener('click', (e) => {
         e.preventDefault();
-        if (a.dataset.route) navigate(a.dataset.route);
+        if(a.dataset.route){if(a.dataset.route==='/archive/catalog'&&['城市规划','市政道路','公共建筑'].includes(a.dataset.serviceCategory))state.searches['/archive/catalog']=a.dataset.serviceCategory;navigate(a.dataset.route);}
       });
     });
     $$('.js-print', viewport).forEach(a => a.addEventListener('click', (e) => {
@@ -2390,7 +2465,14 @@
     const rec = $('#recover-input');
     if (rec) rec.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); handleAction('recover'); } });
     const arc = $('#archive-input');
-    if (arc) arc.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); handleAction('archive-search'); } });
+    if (arc) {
+      if(state.route==='/archive/recovered'){
+        arc.value=state.searches['/archive/recovered']||'';
+        if(arc.value)searchWorkCopies(arc.value,$('#archive-local-results'));
+        arc.addEventListener('input',()=>{if(!arc.value.trim()){delete state.searches['/archive/recovered'];$('#archive-local-results')?.replaceChildren();save();}});
+      }
+      arc.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); handleAction('archive-search'); } });
+    }
     const si = $('#search-input');
     if (si) { si.value=state.searches['/search']||''; if(si.value)citySearch('portal',si.value,$('#search-results')); si.addEventListener('input',()=>{if(!si.value.trim()){delete state.searches['/search'];$('#search-results').replaceChildren();save();}}); si.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); handleAction('search'); } }); }
     const au = $('#admin-user'), ap = $('#admin-pass');
@@ -2400,24 +2482,28 @@
   function handleAction(action, el) {
     if (action === 'recover') {
       const v = ($('#recover-input') || {}).value || '';
-      const id = v.trim().toUpperCase().replace(/^NQ-?/, 'NQ-');
-      if (id === 'NQ-1107') { navigate('/forum/recover?NQ-1107'); }
+      const value=v.normalize('NFKC').trim().toUpperCase().replace(/[—–－]/g,'-');const id=/^\d{4}$/.test(value)?'NQ-'+value:value.replace(/^NQ\s*-?\s*/, 'NQ-');
+      if (id === 'NQ-1107') { state.flags.lookupThread1107=true;save();navigate('/forum/recover?NQ-1107'); }
       else if (id === 'NQ-1108') { navigate('/forum/recover?NQ-1108'); }
-      else { toast('没有这个主题编号'); sfx('error'); }
+      else { editionFieldError($('#recover-input'),id?'未找到该编号的留存主题，请核对原帖编号。':'请填写主题编号。');sfx('error'); }
     } else if (action === 'archive-search') {
-      const v = (($('#archive-input') || {}).value || '').trim();
-      if (v.includes('2005-03-11')) { navigate('/archive/2005-03-11'); }
-      else if (v.includes('2005-03-18')) { navigate('/archive/2005-03-18'); }
-      else if (/A-?17/i.test(v)) navigate(has('page3') ? '/archive/doc/A-17' : '/archive/report-full');
-      else if (/B-?09|失踪/i.test(v)) navigate('/archive/missing');
-      else if (/B-?10|人员/i.test(v)) navigate('/archive/personnel');
-      else if (/B-?11|赵国强|寻人/i.test(v)) navigate('/archive/zhaoguoxiang');
-      else { const box=$('#archive-local-results');if(box)citySearch('archive',v,box);else toast('没有找到相关卷宗，请在开放目录检索。'); }
+      const raw=String($('#archive-input')?.value||'').trim().slice(0,120),v=normalizeArchiveQuery(raw);
+      if(!v){editionFieldError($('#archive-input'),'请填写档号、日期或题名。');return;}
+      if(Object.keys(state.searches).length>=80&&!state.searches['/archive/recovered'])delete state.searches[Object.keys(state.searches)[0]];
+      state.searches['/archive/recovered']=raw;save();
+      if (/(^|[^a-z0-9])2005-03-11(?![a-z0-9])/i.test(v)) { state.flags.lookupIncident0311=true;save();navigate('/archive/2005-03-11'); }
+      else if (/(^|[^a-z0-9])2005-03-18(?![a-z0-9])/i.test(v)) { navigate('/archive/2005-03-18'); }
+      else if (/(^|[^a-z0-9])A-?17(?![a-z0-9])/i.test(v)) navigate(has('page3') ? '/archive/doc/A-17' : '/archive/report-full');
+      else if (/(^|[^a-z0-9])B-?09(?![a-z0-9])|失踪/i.test(v)) navigate('/archive/missing');
+      else if (/(^|[^a-z0-9])B-?10(?![a-z0-9])|人员/i.test(v)) navigate('/archive/personnel');
+      else if (/(^|[^a-z0-9])B-?11(?![a-z0-9])|赵国强|寻人/i.test(v)) navigate('/archive/zhaoguoxiang');
+      else { const box=$('#archive-local-results');if(box)searchWorkCopies(v,box);else toast('没有找到相关卷宗，请回工作资料目录查询。'); }
     } else if(action==='cms-logout'){state.flags.cmsRole=null;state.flags.honeypot=false;save();navigate('/admin');
-    } else if(action==='cms-resume'){if(state.flags.cmsRole==='maintenance'){navigate('/admin/honeypot');return;}if(state.flags.cmsRole!=='editor'){navigate('/admin');return;}if(['victim_name','page3','pattern'].every(has)&&materialRead('interview')){learn('original',true,'/last-edition');navigate('/last-edition');}else navigate('/admin/pending');
+    } else if(action==='cms-resume'){if(state.flags.cmsRole==='maintenance'){navigate('/admin/honeypot');return;}if(state.flags.cmsRole!=='editor'){navigate('/admin');return;}if(['victim_name','page3','pattern'].every(has)&&materialRead('interview')){learn('original',true,'/last-edition');navigate('/last-edition');}else {navigate('/admin/pending');toast('核验尚未完成，请查看待核项目。');}
     } else if (action === 'login') {
       const u = (($('#admin-user') || {}).value || '').trim().toLowerCase();
       const p = (($('#admin-pass') || {}).value || '').trim();
+      if (!u || !p) {const target=!u?$('#admin-user'):$('#admin-pass');const err=$('#login-err');if(err)err.textContent=!u?'请填写编辑账号。':'请填写密码。';target?.setAttribute('aria-invalid','true');target?.focus();return;}
       if (u === 'admin' && p === 'admin') {
         state.flags.honeypot = true; state.flags.cmsRole='maintenance'; save();
         navigate('/admin/honeypot');
@@ -2441,7 +2527,8 @@
         return;
       }
       const err = $('#login-err');
-      if (err) err.textContent = '用户名或密码错误。';
+      if (err) err.textContent = '账号与密码不匹配，请核对后重试。';
+      $('#admin-pass')?.setAttribute('aria-invalid','true');$('#admin-pass')?.focus();
       sfx('error');
     } else if (action === 'search') {
       const q=String($('#search-input')?.value||'').trim().slice(0,120);
@@ -2455,7 +2542,7 @@
     } else if (action === 'compare') {
       openCompare();
     } else if (action === 'read-witness') {
-      if (!has('zhaomin')) { toast('没有可读取的站内信。'); sfx('error'); return; }
+      if (!has('zhaomin')) learn('zhaomin', true, '/forum/user/zhaomin');
       state.flags.read_witness_request = true;
       save();
       sfx('reveal');
@@ -2575,9 +2662,9 @@
       stop: '撤版'
     }[version] || '签版';
     const desc = {
-      original: has('zhaomin') ? '以完成核验的原稿签发，保留实名附录；公开身份可能给证人带来风险。' : '以完成核验的原稿签发，附录只列材料编号，不公开证人身份。',
+      original: '以完成核验的原稿签发，保留赵敏与夜班工人的原始身份资料；公开身份可能给证人带来风险。',
       witness: '保留事实与证据编号，按证人请求隐去可识别身份。',
-      edited: '以郑维审定的删改版签发。',
+      edited: '按郑维审定的文本刊发，保留“抑郁自杀”与“离家出走”的表述。',
       stop: '不签发任何版本，原稿与删改版均保留为未印清样。'
     }[version] || '';
     const wrap = openModal(`
@@ -2605,10 +2692,18 @@
     });
   }
 
+  function capturePublication(version){
+    const card=$('.last-card[data-edition="'+version+'"]',$('#viewport'));if(!card)return null;
+    const blocks=[...card.children].filter(n=>n.matches('p,aside.edition-editor-note')).map(n=>n.tagName==='ASIDE'?{kind:'note',title:$('b',n)?.textContent||'',paragraphs:$$('p',n).map(p=>p.textContent)}:{kind:n.classList.contains('publication-attachments')?'attachments':'paragraph',text:n.textContent});
+    return {version,title:$('h2',card)?.textContent||'',byline:$('.byline',card)?.textContent||'',blocks};
+  }
   function printThenEnding(version) {
     if(state.ending)return;
+    const publication=version==='stop'?null:capturePublication(version);
+    if(version!=='stop'&&!publication){toast('未找到当前清样，请返回待签页重新核对。');return;}
     const key=version==='edited'?'complicity':version==='stop'?'silence':version==='witness'?'witness':'truth';
-    state.ending=key;state.release={...buildRelease(key),review:investigationSnapshot()};save();
+    const availableVersions=['original','edited',...(state.flags.read_witness_request?['witness']:[])];
+    state.ending=key;state.release={...buildRelease(key),publicationVersion:1,publication,availableVersions,review:investigationSnapshot()};save();
     sfx(version === 'stop' ? 'stamp' : 'print');
     const overlay = document.createElement('div');
     overlay.className = 'print-overlay';
@@ -2618,32 +2713,18 @@
           <div style="text-align:center;font-family:var(--mono);font-size:8px;letter-spacing:.2em;color:#8c8579">LAST EDITION · NOT SIGNED</div>
           <h2>最后一版未签印</h2>
           <div class="pline"></div>
-          <p>原稿、证人保护版与删改版均保留在后台。印刷机没有送纸，没有任何一篇文章以本次操作见报。</p>
-          <p>清样状态：撤版保留　·　签发人：无　·　2009-11-07 23:59</p>
+          <p>${availableVersions.length===3?'原稿、删改版与证人保护版':'原稿与删改版'}均保留在本机。印刷机没有送纸，没有任何一篇文章以本次操作见报。</p>
+          <p>清样状态：撤版保留　·　签发人：无<br>原清样：2009-11-07 23:59　·　恢复工作站：2026 年</p>
         </div>`;
     } else {
-      const hasPour = has('pour_log');
-      const hasPersonnel = has('personnel');
-      const hasZhaomin = has('zhaomin');
-      const evidenceNote = (hasPour || hasPersonnel)
-        ? '、' + [hasPour ? '浇筑记录' : '', hasPersonnel ? '人员登记' : ''].filter(Boolean).join('与')
-        : '';
-      const copy = version === 'edited' ? {
-        title: '林秋同志生平',
-        lines: ['林秋同志，女，32 岁，本报夜班编辑。因长期抑郁，于 2009 年 11 月 7 日在印刷间自杀。本报深表哀悼。', '南桥站三名女性失踪案，经警方调查，均系离家出走，与南桥建设集团无关。']
-      } : version === 'witness' ? {
-        title: '地基下面 · 证人保护版',
-        lines: ['本版依据 A-17、B-09' + evidenceNote + '，公开赵国强事故材料，并请求重启周小云、李红、陈静三起失踪案调查。三人的结局仍待查，不作推定。', '应来信人要求，家属写作“赵某”，夜班工人仅称“王某”。附录只列证据编号，不公开住址、联系方式与可识别家属的信息。']
-      } : {
-        title: '地基下面 · 原稿',
-        lines: ['A-17 记载赵国强坠落。夜班工人王某称听见坑底求救，马工要求调大泵车声音；现有资料尚不足以完整还原救援经过。' + (evidenceNote ? '另附' + evidenceNote.slice(1) + '供复核。' : '') + '具体法律责任由司法机关认定。', '周小云、李红、陈静三案重启核查；现有材料不能证明三人的死因。' + (hasZhaomin ? '实名附录保留赵敏与夜班工人王某。' : '附录只列证据编号，不公开证人身份。')]
-      };
+      const lines=publication.blocks.filter(b=>b.kind==='paragraph').slice(0,2).map(b=>b.text);
       overlay.innerHTML = `
         <div class="print-sheet">
           <div style="text-align:center;font-family:var(--mono);font-size:8px;letter-spacing:.2em;color:#8c8579">YUANCHUAN EVENING NEWS · LAST EDITION</div>
-          <h2>${copy.title}</h2>
+          <h2>${escapeHtml(publication.title)}</h2>
           <div class="pline"></div>
-          <p>${copy.lines[0]}</p><p>${copy.lines[1]}</p>
+          ${lines.map(line=>'<p>'+escapeHtml(line)+'</p>').join('')}
+          <p class="publication-print-note">签发文本摘页 · 全文已保存，可在后续记录中回看。</p>
           <div class="pline"></div>
           <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:8px;color:#8c8579"><span>值班编辑：${version === 'edited' ? '郑维' : '林秋'}</span><span>原清样 2009-11-07 23:59</span></div>
         </div>`;
@@ -2676,7 +2757,7 @@
   };
 
   function buildRelease(key){
-    return {key, identities:key==='truth'&&has('zhaomin'), attachments:['pour_log','personnel'].filter(has), evidence:state.info.length, noteCount:state.notes.length};
+    return {key, identities:key==='truth', attachments:signingSupplements(state), evidence:state.info.length, noteCount:state.notes.length};
   }
   function openEpilogue(){
     $('.ending-screen')?.remove();closeModal();closeDrawer();

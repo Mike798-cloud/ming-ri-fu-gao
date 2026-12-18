@@ -8,10 +8,14 @@ const css = fs.readFileSync(path.join(root, 'css/style.css'), 'utf8');
 const period=fs.readFileSync(path.join(root,'js/period.js'),'utf8');
 const browserJs=fs.readFileSync(path.join(root,'js/browser.js'),'utf8');
 const browserCss=fs.readFileSync(path.join(root,'css/browser.css'),'utf8');
+const edition=fs.readFileSync(path.join(root,'js/edition.js'),'utf8');
+const editionCss=fs.readFileSync(path.join(root,'css/edition.css'),'utf8');
+const services=fs.readFileSync(path.join(root,'js/services.js'),'utf8');
+const servicesCss=fs.readFileSync(path.join(root,'css/services.css'),'utf8');
 const periodCss=fs.readFileSync(path.join(root,'css/period.css'),'utf8');
 const ctx = { console, document:{addEventListener(){}} };
 vm.createContext(ctx);
-vm.runInContext(data + period + ';globalThis.__D={PAGES,HIDDEN,INFO_LABELS,INFO_SOURCES,LIFE_THREADS,LIFE_BLOG,CITY_NEWS,CITY_COMPANY,CITY_ARCHIVE,LIFE_PROFILES,lifeTime,HORROR_EVENTS,CITY_PUBLIC_SEARCH,PERIOD_SOURCES,BLOG_CLOCKS};', ctx);
+vm.runInContext(data + period + ';globalThis.__D={PAGES,HIDDEN,INFO_LABELS,INFO_SOURCES,LIFE_THREADS,LIFE_BLOG,CITY_NEWS,CITY_COMPANY,CITY_ARCHIVE,CITY_BUS_LINES,LIFE_PROFILES,lifeTime,HORROR_EVENTS,CITY_PUBLIC_SEARCH,PERIOD_SOURCES,BLOG_CLOCKS};', ctx);
 const { PAGES, HIDDEN, INFO_LABELS, INFO_SOURCES, LIFE_THREADS, LIFE_BLOG, CITY_NEWS, CITY_COMPANY, CITY_ARCHIVE, LIFE_PROFILES, lifeTime } = ctx.__D;
 const pages = { ...PAGES, ...HIDDEN };
 const routes = Object.keys(pages);
@@ -39,7 +43,7 @@ const inlineF = (data.match(/font-size:\s*\d+px/g) || []).length;
 const imgs = [...data.matchAll(/assets\/([\w.-]+\.jpg)/g)].map(m => m[1]);
 const uniq = [...new Set(imgs)];
 const missing = uniq.filter(f => !fs.existsSync(path.join(root, 'assets', f)));
-const allAssetRefs=[...new Set([...((html+data+app+css+period+periodCss+browserCss+browserJs).matchAll(/assets\/([\w./-]+\.(?:webp|png|jpg|jpeg|svg|woff))/g))].map(m=>m[1]))];
+const allAssetRefs=[...new Set([...((html+data+app+css+period+periodCss+browserCss+browserJs+edition+editionCss+services+servicesCss).matchAll(/assets\/([\w./-]+\.(?:webp|png|jpg|jpeg|svg|woff))/g))].map(m=>m[1]))];
 const missingAllAssets=allAssetRefs.filter(f=>!fs.existsSync(path.join(root,'assets',f)) && !(f==='support-qr.png' && !html.includes('mingri-support-enabled')));
 const counts = {};
 imgs.forEach(f => { counts[f] = (counts[f] || 0) + 1; });
@@ -68,6 +72,30 @@ const searchCode = app.slice(searchStart, searchEnd);
 const searchLinks = [...searchCode.matchAll(/\badd\('([^']+)'/g)].map(m => m[1]);
 const searchScopeErrors = searchLinks.filter(r => !r.startsWith('/portal'));
 const logicErrors = [];
+if(!html.includes('js/edition.js')||!html.includes('css/edition.css')||!app.includes('applyEditionDetail(tpl, route, page, state)'))logicErrors.push('edition presentation not loaded');
+const route17=PAGES['/bus/line/17'].render(states[0]);
+if(route17.includes('05:30—22:50')||!route17.includes('05:30—22:08')||!route17.includes('22:38')||!route17.includes('23:08'))logicErrors.push('route 17 regular service overlaps its named penultimate departure');
+if(!ctx.__D.PERIOD_SOURCES['/bus/lost-ledger']||!ctx.__D.PERIOD_SOURCES['/portal/news/4'])logicErrors.push('unpublished or compiled material shown as public site');
+if(!HIDDEN['/admin/work/list'].render(states[0]).includes('cms-filter'))logicErrors.push('CMS document filter missing');
+for(const id of [28,44]){
+ const thread=LIFE_THREADS.find(t=>t[0]===id),route='/forum/topic/'+id;
+ const first=PAGES[route].render(states[0]),second=PAGES[route+'/page/2']?.render(states[0])||'';
+ const floors=[...(first+second).matchAll(/data-floor="(\d+)"/g)].map(m=>Number(m[1]));
+ if(floors.length!==thread[6].length+1||floors.some((n,i)=>n!==i+1))logicErrors.push('long-thread floor sequence or content lost '+id);
+ if(!first.includes(route+'/page/2')||!second.includes('data-floor="21"'))logicErrors.push('long-thread pagination not reachable '+id);
+ for(const reply of [[thread[3],thread[5]],...thread[6]])if(!(first+second).includes(reply[1]))logicErrors.push('long-thread reply omitted '+id);
+}
+if(!html.includes('css/print.css')||!fs.existsSync(path.join(root,'css/print.css')))logicErrors.push('print layout not loaded');
+const legacyPending=HIDDEN['/admin/pending'].render({...states[0],info:['victim_name','page3','pattern'],flags:{cmsRole:'editor'},seenRoutes:[],sources:{page3:[{route:'/archive/interview-full'}]}});
+if(!legacyPending.includes('4/4')||!legacyPending.includes('data-action="cms-resume"')||legacyPending.includes('>重新登录</button>'))logicErrors.push('editor resume or legacy material-read status regressed');
+if(!PAGES['/forum/recover'].render(states[0]).includes('2026 · 只读查询'))logicErrors.push('offline lookup not distinguished from original forum permission');
+const denied460=PAGES['/403'].render({...states[0],route:'/archive/2005-03-11',flags:{visitTrail:['/archive/recovered']},seenRoutes:['/archive/recovered']});
+if(!denied460.includes('data-route="/archive/recovered"'))logicErrors.push('denied material has no collection return');
+const proof457=HIDDEN['/last-edition'].render({...states[1],ending:null});
+if(!proof457.includes('2026 年恢复者附记')||!proof457.includes('实名附录：赵敏')||!proof457.includes('家属改称“赵某”'))logicErrors.push('manuscript provenance or edition identity missing');
+if(app.includes("identities:key==='truth'&&has('zhaomin')")||!app.includes("identities:key==='truth'"))logicErrors.push('original publication identity flag disagrees with proof');
+if(!app.includes("!state.seenRoutes.includes('/forum/recover?NQ-1107')"))logicErrors.push('recovery hint gate regressed');
+
 if (HIDDEN['/company/staff'].requires.includes('red_umbrella')) logicErrors.push('staff still unlocked by umbrella');
 if (!(HIDDEN['/blog/post/0311'].requires.includes('thread_real') || HIDDEN['/blog/post/0311'].requiresAny.includes('thread_real'))) logicErrors.push('draft not tied to restored thread');
 if (!app.includes("const required = ['original', 'victim_name', 'page3', 'pattern']")) logicErrors.push('core evidence gate missing');
@@ -80,9 +108,9 @@ const maintenanceLast = HIDDEN['/last-edition'].render({ ...states[1], flags: { 
 if (/data-action="sign"/.test(maintenanceLast) || !app.includes('if (state.flags.honeypot)')) logicErrors.push('maintenance read-only gate bypass');
 if (!app.includes('state.flags.honeypot = false;')) logicErrors.push('editor login does not clear maintenance mode');
 if ((data + app).includes('赵敏改称“赵某”') || (data + app).includes('赵敏写作“赵某”')) logicErrors.push('witness public copy exposes real name');
-if (!data.includes('家属改称“赵某”') || !app.includes('家属写作“赵某”')) logicErrors.push('witness anonymized copy missing');
+if (!data.includes('家属改称“赵某”') || !app.includes('capturePublication(version)') || !app.includes('publicationVersion:1,publication,availableVersions')) logicErrors.push('anonymized proof or signed publication snapshot missing');
 if (!PAGES['/portal/archive'].title.includes('2005-03-12')) logicErrors.push('old edition date regressed');
-if (!html.includes('start-version\">v4.53</span>')) logicErrors.push('visible version label not updated');
+if (!html.includes('start-version\">v4.65</span>')) logicErrors.push('visible version label not updated');
 if (!app.includes("let reviewTab='compare'") || !app.includes("reviewTab='compare';reviewItemId=''")) logicErrors.push('free material comparison not the default');
 if (/\.site-frame-forum \.forum-head[^{}]*\{[^{}]*city_river_mast\.webp/.test(css+periodCss)) logicErrors.push('forum masthead still shares portal panorama');
 if (!html.includes('id=\"browser-menubar\"') || !html.includes('id=\"browser-tools-menu\"')) logicErrors.push('classic browser menu or Tools menu missing');
@@ -140,7 +168,7 @@ for (const t of LIFE_THREADS) if(t[2]>'2009-11-07')worldErrors.push('post create
 for (const b of LIFE_BLOG) if(b[1]>'2009-11-07')worldErrors.push('blog dated after snapshot: '+b[0]);
 for (const n of [...CITY_NEWS,...CITY_COMPANY]) if(n[0]>'2009-11-07')worldErrors.push('public item dated after snapshot: '+n[0]);
 if(!app.includes('audit: state.audit')||!app.includes('state.audit = {};')||!app.includes('openReviewDesk'))worldErrors.push('fact-check data or UI missing');
-if(!app.includes('accessible = missing.length === 0 && !missingAlternative;')||!app.includes("if (!accessible) { page = PAGES['/403']; accessible = false; }"))worldErrors.push('recovered route accessibility regression');
+if(!app.includes('accessible = missing.length === 0 && (!missingAlternative||matchedLookup);')||!app.includes("if (!accessible) { page = PAGES['/403']; accessible = false; }"))worldErrors.push('recovered route accessibility regression');
 for(const [route,page] of Object.entries(HIDDEN)){if(page.requiresAny&&(!page.requiresAny.length||page.requiresAny.some(id=>!INFO_LABELS[id])))worldErrors.push('invalid alternative access condition '+route);}
 if(!HIDDEN['/archive/case-closed'].requiresAny.includes('pattern')||!HIDDEN['/archive/2005-03-11'].requiresAny.includes('page3'))worldErrors.push('alternative archive access routes missing');
 if(!HIDDEN['/company/pour-log'].requires.includes('victim_name')||!HIDDEN['/company/pour-log'].requires.includes('date_real'))worldErrors.push('restricted company log gate weakened unexpectedly');
@@ -256,6 +284,15 @@ const postTimes=[...PAGES['/forum/thread/1'].render(states[0]).matchAll(/<span>(
 if(postTimes.some((date,i)=>i&&date<postTimes[i-1]))worldErrors.push('main thread floor time reversed');
 if(!PAGES['/blog/page/5'])worldErrors.push('old blog page permalink lost');
 if(!html.includes('js/period.js')||!html.includes('css/period.css'))worldErrors.push('period assets not referenced');
+// Public stop queries use raw source renderings, before presentation is composed.
+try{
+ new vm.Script(services);
+ if(!html.includes('js/services.js')||!html.includes('css/services.css')||!app.includes('applyServiceDetail(tpl, route, page)')||!app.includes('bindServiceControls(viewport)'))worldErrors.push('public service presentation not connected');
+ for(const line of ctx.__D.CITY_BUS_LINES){
+  const route='/bus/line/'+line[0],source=PAGES[route]?.render(states[0])||'';
+  for(const stop of line[6].split('|'))if(!source.includes(stop))worldErrors.push('stop missing from searchable source '+route+' '+stop);
+ }
+}catch(e){worldErrors.push('public service module '+e.message);}
 console.log('V4.52 source/readability checks',Object.keys(ctx.__D.PERIOD_SOURCES).length,'recovered documents');
 console.log('search results', searchLinks.length, '| outside newspaper', searchScopeErrors.length);
 console.log('site frames', sites.length - missingFrames.length + '/' + sites.length, '| removed UI found', removedUi);
